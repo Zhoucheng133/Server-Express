@@ -77,7 +77,7 @@ class _FileViewMState extends State<FileViewM> {
                 padding: .only(right: 10.0),
                 child: IconButton(
                   onPressed: () => disconnectServer(context),
-                  icon: Icon(Icons.logout_rounded),
+                  icon: Icon(Icons.link_off_rounded),
                 ),
               ),
             ],
