@@ -300,41 +300,56 @@ class _FileButtonsState extends State<FileButtons> {
                   text: "selectAll".tr,
                 ),
                 HeaderButtonItem(
+                  iconOnly: true,
                   func: () => fileController.deleteSelected(context),
                   icon: Icons.delete_rounded,
                   text: "delete".tr,
                 ),
                 HeaderButtonItem(
+                  iconOnly: true,
                   func: () => fileController.downloadSelected(context),
                   icon: Icons.download_rounded,
                   text: "download".tr,
                 ),
-                HeaderButtonItem(
-                  func: () => fileController.prepareCopy(
-                    context,
-                    fileController.files.where((e) => e.selcted).toList(),
+                PopupMenuButton<ClipBoardAction>(
+                  tooltip: "${'copy'.tr} / ${'move'.tr}",
+                  icon: const Icon(Icons.file_copy_outlined, size: 17),
+                  position: PopupMenuPosition.under,
+                  offset: const Offset(0, 4),
+                  style: headerButtonStyle(iconOnly: true).copyWith(
+                    shape: Theme.of(context).filledButtonTheme.style?.shape,
                   ),
-                  icon: Icons.copy_rounded,
-                  text: "copy".tr,
-                ),
-                HeaderButtonItem(
-                  func: () => fileController.prepareMove(
-                    context,
-                    fileController.files.where((e) => e.selcted).toList(),
-                  ),
-                  icon: Icons.drive_file_move_rounded,
-                  text: "move".tr,
+                  popUpAnimationStyle: MediaQuery.disableAnimationsOf(context)
+                      ? AnimationStyle.noAnimation
+                      : const AnimationStyle(duration: Duration(milliseconds: 180)),
+                  itemBuilder: (_) => [
+                    for (final action in [ClipBoardAction.copy, ClipBoardAction.move])
+                      PopupMenuItem(
+                        value: action,
+                        height: 40,
+                        child: Row(
+                          children: [
+                            Icon(action == ClipBoardAction.copy
+                                ? Icons.copy_rounded : Icons.drive_file_move_rounded, size: 18),
+                            const SizedBox(width: 10),
+                            Text(action.name.tr),
+                          ],
+                        ),
+                      ),
+                  ],
+                  onSelected: (action) {
+                    final selected = fileController.files.where((file) => file.selcted).toList();
+                    if (action == ClipBoardAction.copy) {
+                      fileController.prepareCopy(context, selected);
+                    } else {
+                      fileController.prepareMove(context, selected);
+                    }
+                  },
                 ),
                 HeaderButtonItem(
                   func: () => fileController.toggleSelectMode(),
-                  icon: Icons.check_box_outline_blank_rounded,
+                  icon: Icons.cancel_rounded,
                   text: "unselect".tr,
-                ),
-                HeaderButtonItem(
-                  iconOnly: true,
-                  func: () => refreshFiles(context),
-                  icon: Icons.refresh_rounded,
-                  text: "refresh".tr,
                 ),
               ]
             : [
