@@ -33,6 +33,7 @@ const Map<String, String> zhCN = {
   'connecting': '正在连接...',
   'rename': '重命名',
   'open': '打开',
+  'deleting': '正在删除…',
   'deleteFileTitle': '确定要删除这个文件/目录吗?',
   'deleteFileContent': '这是一个不可逆的操作!',
   'cantDelete': '无法删除这个文件/目录',

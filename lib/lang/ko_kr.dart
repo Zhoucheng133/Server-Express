@@ -33,6 +33,7 @@ const Map<String, String> koKR = {
   'connecting': '연결 중...',
   'rename': '이름 변경',
   'open': '열기',
+  'deleting': '삭제 중…',
   'deleteFileTitle': '이 파일/폴더를 삭제하시겠습니까?',
   'deleteFileContent': '이 작업은 되돌릴 수 없습니다!',
   'cantDelete': '이 파일/폴더를 삭제할 수 없습니다',

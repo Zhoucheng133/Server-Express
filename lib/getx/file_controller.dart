@@ -55,7 +55,8 @@ class FileController extends GetxController {
 
   Future<void> getFiles(BuildContext context) async {
     final SshController sshController=Get.find();
-    final String msg=await sshController.sftpList(path.value);
+    final requestedPath = path.value;
+    final String msg=await sshController.sftpList(requestedPath);
     try {
       final List<dynamic> list=jsonDecode(msg);
       files.value=list.map((item)=>FileClass.fromJson(item)).toList();
@@ -78,7 +79,7 @@ class FileController extends GetxController {
         }else{
           showGeneralOk(context, "noPath".tr, msg);
         }
-        getFiles(context);
+        if (requestedPath != "/") await getFiles(context);
       }
     }
   }
@@ -129,20 +130,8 @@ class FileController extends GetxController {
     return await Get.find<SshController>().sftpDownload(path, local);
   }
 
-  Future<void> deleteFile(BuildContext context, String path) async { 
-    bool ok=await showGeneralConfirm(
-      context, "deleteFileTitle".tr, 
-      "${'delete'.tr}: ${p.basename(path)}\n${'deleteFileContent'.tr}", 
-      okText: 'delete'.tr, 
-    );
-    if(ok){
-      String message=await Get.find<SshController>().sftpDelete(path);
-      if(!message.contains("OK")){
-        showGeneralOk(Get.context!, "cantDelete".tr, message);
-      }else{
-        getFiles(Get.context!);
-      }
-    }
+  Future<void> deleteFile(BuildContext context, String path) {
+    return _confirmRemoteDelete(context, [path], selection: false);
   }
 
   Future<void> renameFile(BuildContext context, String path) async {
@@ -199,23 +188,75 @@ class FileController extends GetxController {
   }
 
   Future<void> deleteSelected(BuildContext context) async {
-    int selectCount=files.where((element) => element.selcted).length;
-    if(selectCount==0){
-      showGeneralOk(context, "noSelect".tr, "noSelectContent".tr);
+    final paths = [
+      for (final file in files)
+        if (file.selcted) p.join(path.value, file.name),
+    ];
+    if (paths.isEmpty) {
+      await showGeneralOk(context, 'noSelect'.tr, 'noSelectContent'.tr);
       return;
     }
-    bool ok=await showGeneralConfirm(context, "deleteSelected".tr, "deleteSelectedContent".tr, okText: 'delete'.tr, );
-    if(ok){
-      for (var file in files) {
-        if(file.selcted && context.mounted){
-          String message=await Get.find<SshController>().sftpDelete(p.join(path.value, file.name));
-          if(!message.contains("OK") && context.mounted){
-            showGeneralOk(context, "cantDelete".tr, message);
-          }
+    await _confirmRemoteDelete(context, paths, selection: true);
+  }
+
+  Future<void> _confirmRemoteDelete(
+    BuildContext context,
+    List<String> paths, {
+    required bool selection,
+  }) async {
+    // A mobile action sheet or file row can disappear while the dialog is open.
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final pageContext = navigator.overlay!.context;
+    final confirmed = await showGeneralConfirm(
+      context,
+      selection ? 'deleteSelected'.tr : 'deleteFileTitle'.tr,
+      selection
+          ? 'deleteSelectedContent'.tr
+          : "${'delete'.tr}: ${p.basename(paths.single)}\n${'deleteFileContent'.tr}",
+      okText: 'delete'.tr,
+    );
+    if (!confirmed || !pageContext.mounted) return;
+
+    final progress = DialogRoute<void>(
+      context: pageContext,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: Text('deleting'.tr),
+          content: const LinearProgressIndicator(),
+        ),
+      ),
+    );
+    navigator.push(progress);
+    final failures = <String>[];
+    String? refreshError;
+    try {
+      final ssh = Get.find<SshController>();
+      for (final target in paths) {
+        try {
+          final message = await ssh.sftpDelete(target);
+          if (message != 'OK') failures.add('${p.basename(target)} — $message');
+        } catch (error) {
+          failures.add('${p.basename(target)} — $error');
         }
       }
-      if(context.mounted) getFiles(context);
-      selectMode.value=false;
+      if (pageContext.mounted && (selection || failures.isEmpty)) {
+        try {
+          await getFiles(pageContext);
+        } catch (error) {
+          refreshError = error.toString();
+        }
+      }
+    } finally {
+      if (selection) selectMode.value = false;
+      if (progress.isActive) navigator.removeRoute(progress);
+    }
+    if (failures.isNotEmpty && pageContext.mounted) {
+      await showGeneralOk(pageContext, 'cantDelete'.tr, failures.join('\n'));
+    }
+    if (refreshError != null && pageContext.mounted) {
+      await showGeneralOk(pageContext, 'error'.tr, refreshError);
     }
   }
 

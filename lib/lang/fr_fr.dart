@@ -33,6 +33,7 @@ const Map<String, String> frFR = {
   'connecting': 'Connexion en cours...',
   'rename': 'Renommer',
   'open': 'Ouvrir',
+  'deleting': 'Suppression en cours…',
   'deleteFileTitle': 'Supprimer ce fichier (ou dossier) ?',
   'deleteFileContent': 'Ceci est une opération irréversible !',
   'cantDelete': 'Impossible de supprimer ce fichier (ou dossier)',

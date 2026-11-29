@@ -33,6 +33,7 @@ const Map<String, String> zhTW = {
   'connecting': '正在連線...',
   'rename': '重新命名',
   'open': '開啟',
+  'deleting': '正在刪除…',
   'deleteFileTitle': '確定要刪除此檔案／目錄嗎？',
   'deleteFileContent': '這是一個不可逆的操作！',
   'cantDelete': '無法刪除此檔案／目錄',

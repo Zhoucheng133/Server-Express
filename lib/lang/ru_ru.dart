@@ -33,6 +33,7 @@ const Map<String, String> ruRU = {
   'connecting': 'Подключение...',
   'rename': 'Переименовать',
   'open': 'Открыть',
+  'deleting': 'Удаление…',
   'deleteFileTitle': 'Удалить этот файл (или папку)?',
   'deleteFileContent': 'Это необратимая операция!',
   'cantDelete': 'Не удалось удалить файл (или папку)',

@@ -33,6 +33,7 @@ const Map<String, String> esES = {
   'connecting': 'Conectando...',
   'rename': 'Renombrar',
   'open': 'Abrir',
+  'deleting': 'Eliminando…',
   'deleteFileTitle': '¿Eliminar este archivo (o carpeta)?',
   'deleteFileContent': '¡Esta es una operación irreversible!',
   'cantDelete': 'No se puede eliminar este archivo (o carpeta)',

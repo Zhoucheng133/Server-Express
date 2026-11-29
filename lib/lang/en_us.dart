@@ -33,6 +33,7 @@ const Map<String, String> enUS = {
   'connecting': 'Connecting...',
   'rename': 'Rename',
   'open': 'Open',
+  'deleting': 'Deleting…',
   'deleteFileTitle': 'Delete this file (or folder)?',
   'deleteFileContent': 'This is an irreversible operation!',
   'cantDelete': 'Can\'t delete this file (or folder)',

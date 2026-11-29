@@ -33,6 +33,7 @@ const Map<String, String> deDE = {
   'connecting': 'Verbinde...',
   'rename': 'Umbenennen',
   'open': 'Öffnen',
+  'deleting': 'Wird gelöscht…',
   'deleteFileTitle': 'Diese Datei (oder diesen Ordner) löschen?',
   'deleteFileContent': 'Dies ist ein irreversibler Vorgang!',
   'cantDelete': 'Datei (oder Ordner) kann nicht gelöscht werden',

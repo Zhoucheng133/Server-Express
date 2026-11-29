@@ -33,6 +33,7 @@ const Map<String, String> ptPT = {
   'connecting': 'A ligar...',
   'rename': 'Mudar o nome',
   'open': 'Abrir',
+  'deleting': 'A eliminar…',
   'deleteFileTitle': 'Eliminar este ficheiro (ou pasta)?',
   'deleteFileContent': 'Esta é uma operação irreversível!',
   'cantDelete': 'Não é possível eliminar este ficheiro (ou pasta)',

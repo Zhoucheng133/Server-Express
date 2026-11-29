@@ -33,6 +33,7 @@ const Map<String, String> jaJP = {
   'connecting': '接続中...',
   'rename': '名前の変更',
   'open': '開く',
+  'deleting': '削除中…',
   'deleteFileTitle': 'このファイル/フォルダを削除しますか?',
   'deleteFileContent': 'この操作は元に戻せません!',
   'cantDelete': 'このファイル/フォルダを削除できません',
