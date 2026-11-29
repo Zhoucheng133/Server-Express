@@ -79,11 +79,13 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends State<MainApp> {
   final GeneralController controller=Get.find();
 
-    bool? phoneLike;
+  bool? phoneLike;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // UIKit manages rotation as iPhone Duo moves between displays.
+    if (!Platform.isAndroid) return;
 
     final size = MediaQuery.sizeOf(context);
     final shortestSide = size.shortestSide;
@@ -98,12 +100,12 @@ class _MainAppState extends State<MainApp> {
 
   Future<void> applyOrientation(bool isPhoneLike) async {
     try{
-      if(phoneLike==true){
+      if(isPhoneLike){
         await SystemChrome.setPreferredOrientations([
           DeviceOrientation.portraitUp,
           DeviceOrientation.portraitDown,
         ]);
-      }else if(Platform.isAndroid){
+      }else{
         await SystemChrome.setPreferredOrientations([
           DeviceOrientation.portraitUp,
           DeviceOrientation.portraitDown,

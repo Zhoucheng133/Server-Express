@@ -111,10 +111,9 @@ class _FileViewMState extends State<FileViewM> {
                   ),
                 ),
               ),
-              SizedBox(height: 60),
             ],
           ),
-          bottomSheet: Container(
+          bottomNavigationBar: Container(
             height: 60 + MediaQuery.of(context).padding.bottom,
             width: double.infinity,
             decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer),

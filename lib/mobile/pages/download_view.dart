@@ -302,7 +302,7 @@ class _DownloadViewState extends State<DownloadView> {
             ),
           ],
         ),
-        bottomSheet: AnimatedSwitcher(
+        bottomNavigationBar: AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           child: Obx(()=>
             fileController.selectMode.value ?
@@ -422,11 +422,6 @@ class _DownloadViewState extends State<DownloadView> {
                   },
                 ),
               ),
-            ),
-            Obx(
-              () => fileController.selectMode.value || localClipboardAction.value!=ClipBoardAction.none ? SizedBox(
-                height: 60,
-              ) : Container(),
             ),
           ],
         ),
