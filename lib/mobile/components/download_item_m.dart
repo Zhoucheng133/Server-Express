@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
+import 'package:server_express/components/file_type_icon.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/getx/file_controller.dart';
 import 'package:share_plus/share_plus.dart';
@@ -224,7 +225,7 @@ class _DownloadItemMState extends State<DownloadItemM> {
               },
             ) : Container(),
           ),
-          widget.file.isDir ? Icon(Icons.folder_rounded) : Icon(Icons.insert_drive_file_rounded)
+          FileTypeIcon(name: widget.file.name, isDirectory: widget.file.isDir)
         ],
       ),
       title: Text(

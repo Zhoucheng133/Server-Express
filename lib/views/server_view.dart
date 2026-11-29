@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:server_express/components/icon_tile.dart';
 import 'package:server_express/components/header/server_header.dart';
 import 'package:server_express/components/server_item.dart';
 import 'package:server_express/getx/server_controller.dart';
@@ -20,43 +21,35 @@ class _ServerViewState extends State<ServerView> {
     return Column(
       children: [
         ServerHeader(title: "serverList".tr),
+        const SizedBox(height: 18),
         Expanded(
-          child: Obx(()=>
-            serverController.servers.isEmpty ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: 10,
-                mainAxisSize: .min,
-                children: [
-                  Icon(
-                    Icons.dns_rounded, 
-                    size: 50,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  Text(
-                    "noServer".tr,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.primary,
-                      fontSize: 16
+          child: Obx(
+            () => serverController.servers.isEmpty
+                ? EmptyState(
+                    icon: Icons.dns_rounded,
+                    color: const Color(0xFF127B6B),
+                    label: 'noServer'.tr,
+                  )
+                : GridView.builder(
+                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 300,
+                      crossAxisSpacing: 15,
+                      mainAxisSpacing: 15,
+                      mainAxisExtent:
+                          156 +
+                          (MediaQuery.textScalerOf(context).scale(16) - 16).clamp(
+                                0,
+                                double.infinity,
+                              ) *
+                              4,
                     ),
+                    itemBuilder: (context, index) {
+                      return ServerItem(server: serverController.servers[index]);
+                    },
+                    itemCount: serverController.servers.length,
                   ),
-                ],
-              ),
-            ) : GridView.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 200,
-                crossAxisSpacing: 15,
-                mainAxisSpacing: 15,
-                mainAxisExtent: 100
-              ),
-              itemBuilder: (context, index) {
-                return ServerItem(server: serverController.servers[index]);
-              },
-              itemCount: serverController.servers.length,
-            )
-          )
-        )
+          ),
+        ),
       ],
     );
   }

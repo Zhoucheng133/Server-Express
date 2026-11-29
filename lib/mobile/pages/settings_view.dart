@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:server_express/components/icon_tile.dart';
 import 'package:server_express/components/dialogs/about.dart';
 import 'package:server_express/components/dialogs/language.dart';
 import 'package:server_express/components/settings/setting_item.dart';
@@ -86,32 +87,52 @@ class _SettingsViewState extends State<SettingsView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("settings".tr),
-        scrolledUnderElevation: 0.0,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-      ),
+      appBar: AppBar(title: Text("settings".tr), scrolledUnderElevation: 0.0),
       body: Obx(
-        ()=> ListView(
+        () => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
           children: [
-            ListTile(
-              title: Text("lang".tr),
-              subtitle: Text(generalController.lang.value.name),
-              onTap: () => showLanguageDialog(context),
+            Material(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const IconTile(Icons.translate_rounded, Color(0xFF166CA5)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    title: Text("lang".tr),
+                    subtitle: Text(generalController.lang.value.name),
+                    onTap: () => showLanguageDialog(context),
+                  ),
+                  const Divider(indent: 70),
+                  ListTile(
+                    leading: const IconTile(Icons.dark_mode_rounded, Color(0xFF7157A1)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    title: Text("darkMode".tr),
+                    subtitle: Text(
+                      generalController.autoDark.value
+                          ? "auto".tr
+                          : generalController.darkMode.value
+                          ? "on".tr
+                          : "off".tr,
+                    ),
+                    onTap: () => showDarkModeDialog(context),
+                  ),
+                  const Divider(indent: 70),
+                  ListTile(
+                    leading: const IconTile(Icons.info_outline_rounded, Color(0xFF127B6B)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    title: Text("about".tr),
+                    subtitle: Text(version),
+                    onTap: () => showAbout(context),
+                  ),
+                ],
+              ),
             ),
-            ListTile(
-              title: Text("darkMode".tr),
-              subtitle: Text(generalController.autoDark.value ? "auto".tr : generalController.darkMode.value ? "on".tr : "off".tr),
-              onTap: () => showDarkModeDialog(context),
-            ),
-            ListTile(
-              title: Text("about".tr),
-              subtitle: Text(version),
-              onTap: ()=>showAbout(context),
-            )
           ],
         ),
-      )
+      ),
     );
   }
 }

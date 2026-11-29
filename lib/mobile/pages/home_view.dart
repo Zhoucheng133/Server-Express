@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:server_express/components/icon_tile.dart';
 import 'package:server_express/components/dialogs/add_server.dart';
 import 'package:server_express/components/dialogs/edit_server.dart';
 import 'package:server_express/components/dialogs/general.dart';
@@ -33,6 +34,7 @@ class _HomeViewState extends State<HomeView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
+            leading: const Icon(Icons.edit_outlined),
             title: Text("edit".tr),
             onTap: (){
               Navigator.pop(context);
@@ -40,6 +42,7 @@ class _HomeViewState extends State<HomeView> {
             },
           ),
           ListTile(
+            leading: Icon(Icons.delete_outline_rounded, color: Theme.of(context).colorScheme.error),
             title: Text("delete".tr),
             onTap: () async {
               Navigator.pop(context);
@@ -60,55 +63,55 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("home".tr),
-      ),
+      appBar: AppBar(title: Text("home".tr)),
       floatingActionButton: FloatingActionButton(
         heroTag: 'home-add-server',
         child: Icon(Icons.add_rounded),
-        onPressed: ()=>showAddServer(context),
+        onPressed: () => showAddServer(context),
       ),
-      body: Obx(()=>
-        serverController.servers.isEmpty ? Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            spacing: 10,
-            mainAxisSize: .min,
-            children: [
-              Icon(
-                Icons.dns_rounded, 
-                size: 50,
-                color: Theme.of(context).colorScheme.primary,
+      body: Obx(
+        () => serverController.servers.isEmpty
+            ? EmptyState(
+                icon: Icons.dns_rounded,
+                color: const Color(0xFF127B6B),
+                label: "noServer".tr,
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 88),
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemCount: serverController.servers.length,
+                itemBuilder: (context, index) {
+                  return Material(
+                    color: Theme.of(context).colorScheme.surface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: const IconTile(Icons.dns_rounded, Color(0xFF127B6B)),
+                      title: Text(
+                        serverController.servers[index].name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        "${serverController.servers[index].addr}:${serverController.servers[index].port}",
+                      ),
+                      onTap: () => connect(context, serverController.servers[index]),
+                      onLongPress: () => showServerOption(context, index),
+                      trailing: Transform.translate(
+                        offset: Offset(10, 0),
+                        child: IconButton(
+                          onPressed: () => showServerOption(context, index),
+                          icon: Icon(Icons.more_vert_rounded),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
-              Text(
-                "noServer".tr,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 16
-                ),
-              ),
-            ],
-          ),
-        ) : ListView.builder(
-          itemCount: serverController.servers.length,
-          itemBuilder: (context, index){
-            return ListTile(
-              title: Text(serverController.servers[index].name),
-              subtitle: Text("${serverController.servers[index].addr}:${serverController.servers[index].port}"),
-              onTap: ()=>connect(context, serverController.servers[index]),
-              onLongPress: ()=>showServerOption(context, index), 
-              trailing: Transform.translate(
-                offset: Offset(10, 0),
-                child: IconButton(
-                  onPressed: ()=>showServerOption(context, index), 
-                  icon: Icon(Icons.more_vert_rounded)
-                ),
-              ),
-            );
-          }
-        )
-      )
+      ),
     );
   }
 }

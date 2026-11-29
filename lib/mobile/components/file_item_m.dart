@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
+import 'package:server_express/components/file_type_icon.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/components/file_info.dart';
 import 'package:server_express/components/transfer_progress.dart';
@@ -193,7 +194,7 @@ class _FileItemMState extends State<FileItemM> {
                 fileController.files.refresh();
               },
             ),
-            widget.file.isDir ? Icon(Icons.folder_rounded) : Icon(Icons.insert_drive_file_rounded),
+            FileTypeIcon(name: widget.file.name, isDirectory: widget.file.isDir),
           ],
         ),
       ),

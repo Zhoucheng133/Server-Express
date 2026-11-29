@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
+import 'package:server_express/app_theme.dart';
 import 'package:server_express/lang/zh_tw.dart';
 import 'package:server_express/main_window.dart';
 import 'package:server_express/getx/file_controller.dart';
@@ -92,21 +93,7 @@ class _MainAppState extends State<MainApp> {
         ],
         supportedLocales: supportedLocales.map((item)=>item.locale).toList(),
         fallbackLocale: supportedLocales[0].locale,
-        theme: ThemeData(
-          brightness: controller.darkMode.value ? Brightness.dark : Brightness.light,
-          fontFamily: 'PuHui', 
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.blueGrey,
-            brightness: controller.darkMode.value ? Brightness.dark : Brightness.light,
-          ),
-          textTheme: controller.darkMode.value ? ThemeData.dark().textTheme.apply(
-            fontFamily: 'PuHui',
-            bodyColor: Colors.white,
-            displayColor: Colors.white,
-          ) : ThemeData.light().textTheme.apply(
-            fontFamily: 'PuHui',
-          ),
-        ),
+        theme: appTheme(controller.darkMode.value ? Brightness.dark : Brightness.light),
         home: isDesktop() ? MainWindow() : MainView(),
       )
     );

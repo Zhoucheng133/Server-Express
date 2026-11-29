@@ -21,10 +21,25 @@ class _ServerButtonsState extends State<ServerButtons> {
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 6,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        HeaderButtonItem(buttonSide: ButtonSide.left, func: ()=>showAddServer(context), icon: Icons.add_rounded, text: "addServer".tr),
-        HeaderButtonItem(buttonSide: ButtonSide.mid,  func: ()=>showSettings(context), icon: Icons.settings_rounded, text: "settings".tr,),
-        HeaderButtonItem(buttonSide: ButtonSide.right, icon: Icons.info_rounded, text: "about".tr, func: ()=>showAbout(context))
+        HeaderButtonItem(
+          primary: true,
+          func: () => showAddServer(context),
+          icon: Icons.add_rounded,
+          text: "addServer".tr,
+        ),
+        HeaderButtonItem(
+          func: () => showSettings(context),
+          icon: Icons.settings_rounded,
+          text: "settings".tr,
+        ),
+        HeaderButtonItem(
+          icon: Icons.info_rounded,
+          text: "about".tr,
+          func: () => showAbout(context),
+        ),
       ],
     );
   }

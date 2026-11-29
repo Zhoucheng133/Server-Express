@@ -73,25 +73,34 @@ class _EditViewState extends State<EditView> {
         actions: [
           IconButton(
             onPressed: saving || loading ? null : saveFile,
+            tooltip: "save".tr,
             icon: const Icon(Icons.save_rounded),
           ),
         ],
       ),
-      body: loading ? const Center(child: CircularProgressIndicator()) : error!=null ? Center(child: Text(error!)) : Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: TextField(
-          controller: controller,
-          expands: true,
-          maxLines: null,
-          minLines: null,
-          textAlignVertical: TextAlignVertical.top,
-          decoration: const InputDecoration(
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-          ),
-        ),
-      ),
+      body: loading
+          ? const Center(child: CircularProgressIndicator())
+          : error != null
+          ? Center(child: Text(error!))
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 16),
+              child: TextField(
+                controller: controller,
+                expands: true,
+                maxLines: null,
+                minLines: null,
+                textAlignVertical: TextAlignVertical.top,
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  height: 1.55,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.all(16),
+                  fillColor: Theme.of(context).colorScheme.surface,
+                ),
+              ),
+            ),
     );
   }
 }

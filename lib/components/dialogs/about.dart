@@ -31,7 +31,7 @@ Future<void> showAbout(BuildContext context) async {
               'v${packageInfo.version}',
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.grey[400]
+                color: Theme.of(context).colorScheme.onSurfaceVariant
               ),
             ),
             const SizedBox(height: 20,),

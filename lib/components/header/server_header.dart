@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:server_express/components/header/workspace_header.dart';
 import 'package:server_express/components/header/server_buttons.dart';
 
 class ServerHeader extends StatefulWidget {
@@ -14,27 +15,10 @@ class ServerHeader extends StatefulWidget {
 class _ServerHeaderState extends State<ServerHeader> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Text(
-              widget.title,
-              style: TextStyle(
-                fontSize: 18,
-                color: Theme.of(context).colorScheme.primary
-              ),
-            ),
-            Expanded(
-              child: Container(),
-            ),
-            ServerButtons()
-          ],
-        ),
-        Divider(
-          thickness: 2,
-        )
-      ],
+    return WorkspaceHeader(
+      title: widget.title,
+      icon: Icons.dns_rounded,
+      actions: const ServerButtons(),
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:server_express/components/icon_tile.dart';
+import 'package:server_express/components/path_bar.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -284,7 +286,6 @@ class _DownloadViewState extends State<DownloadView> {
       },
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Theme.of(context).colorScheme.surface,
           scrolledUnderElevation: 0.0,
           title: Text("download".tr),
           leading: IconButton(
@@ -315,16 +316,19 @@ class _DownloadViewState extends State<DownloadView> {
                 padding: .only(left: 10.0, right: 10.0, bottom: MediaQuery.of(context).padding.bottom),
                 child: Row(
                   children: [
-                    TextButton(
-                      onPressed: () => fileController.toggleSelectMode(), 
-                      child: Text("unselect".tr)
+                    IconButton(
+                      tooltip: "unselect".tr,
+                      onPressed: () => fileController.toggleSelectMode(),
+                      icon: const Icon(Icons.close_rounded),
                     ),
-                    TextButton(
-                      onPressed: () => selectAll(context), 
-                      child: Text("selectAll".tr)
+                    IconButton(
+                      tooltip: "selectAll".tr,
+                      onPressed: () => selectAll(context),
+                      icon: const Icon(Icons.select_all_rounded),
                     ),
                     Expanded(child: Container()),
                     IconButton(
+                      tooltip: "share".tr,
                       onPressed: () => shareSelected(context), 
                       icon: Icon(
                         Icons.share_rounded,
@@ -333,6 +337,7 @@ class _DownloadViewState extends State<DownloadView> {
                       ),
                     ),
                     IconButton(
+                      tooltip: "copy".tr,
                       onPressed: () => prepareCopy(fileController.localFiles.where((file) => file.selcted).toList()),
                       icon: Icon(
                         Icons.copy_rounded,
@@ -341,6 +346,7 @@ class _DownloadViewState extends State<DownloadView> {
                       ),
                     ),
                     IconButton(
+                      tooltip: "move".tr,
                       onPressed: () => prepareMove(fileController.localFiles.where((file) => file.selcted).toList()),
                       icon: Icon(
                         Icons.drive_file_move_rounded,
@@ -349,6 +355,7 @@ class _DownloadViewState extends State<DownloadView> {
                       ),
                     ),
                     IconButton(
+                      tooltip: "delete".tr,
                       onPressed: () => deleteSelected(context),
                       icon: Icon(
                         Icons.delete_rounded,
@@ -385,58 +392,21 @@ class _DownloadViewState extends State<DownloadView> {
         ),
         body: Column(
           children: [
-            SizedBox(
-              height: 35,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: parts.length+1,
-                itemBuilder: (context, index){
-                  if(index==0){
-                    return TextButton(
-                      onPressed: (){
-                        loadDir(rootPath);
-                      },
-                      child: Text("download".tr),
-                    );
-                  }
-                  return Row(
-                    children: [
-                      Text("/"),
-                      TextButton(
-                        onPressed: (){
-                          loadDir([rootPath, ...parts.sublist(0, index)].join(p.separator));
-                        },
-                        child: Text(parts[index-1]),
-                      ),
-                    ],
-                  );
-                },
-              ),
+            PathBar(
+              parts: ["download".tr, ...parts],
+              onSelected: (index) {
+                if (index == 0) {
+                  loadDir(rootPath);
+                } else {
+                  loadDir([rootPath, ...parts.sublist(0, index)].join(p.separator));
+                }
+              },
             ),
             Expanded(
               child: Obx(
-                ()=> fileController.localFiles.isEmpty ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    spacing: 10,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.download_for_offline_outlined,
-                        size: 50,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      Text(
-                        "noDownload".tr,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ) : ListView.builder(
+                ()=> fileController.localFiles.isEmpty ? EmptyState(icon: Icons.download_rounded, color: const Color(0xFF515BB0), label: "noDownload".tr) : ListView.separated(
+                  padding: const EdgeInsets.only(bottom: 84),
+                  separatorBuilder: (_, _) => const Divider(indent: 70),
                   itemCount: fileController.localFiles.length,
                   itemBuilder: (context, index){
                     final file=fileController.localFiles[index];

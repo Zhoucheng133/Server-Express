@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:server_express/components/file_type_icon.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/components/transfer_progress.dart';
 import 'package:server_express/getx/file_controller.dart';
@@ -265,16 +266,19 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
       ()=> fileController.selectMode.value ? Row(
         crossAxisAlignment: .center,
         children: [
-          TextButton(
-            onPressed: () => fileController.toggleSelectMode(), 
-            child: Text("unselect".tr)
+          IconButton(
+            tooltip: "unselect".tr,
+            onPressed: () => fileController.toggleSelectMode(),
+            icon: const Icon(Icons.close_rounded),
           ),
-          TextButton(
-            onPressed: () => selectAll(context), 
-            child: Text("selectAll".tr)
+          IconButton(
+            tooltip: "selectAll".tr,
+            onPressed: () => selectAll(context),
+            icon: const Icon(Icons.select_all_rounded),
           ),
           Expanded(child: Container()),
           IconButton(
+            tooltip: "download".tr,
             onPressed: () => fileController.downloadSelected(context), 
             icon: Icon(
               Icons.download_rounded,
@@ -283,6 +287,7 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
             ),
           ),
           IconButton(
+            tooltip: "copy".tr,
             onPressed: () => fileController.prepareCopy(context, fileController.files.where((e) => e.selcted).toList()),
             icon: Icon(
               Icons.copy_rounded,
@@ -291,6 +296,7 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
             ),
           ),
           IconButton(
+            tooltip: "move".tr,
             onPressed: () => fileController.prepareMove(context, fileController.files.where((e) => e.selcted).toList()),
             icon: Icon(
               Icons.drive_file_move_rounded,
@@ -299,6 +305,7 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
             ),
           ),
           IconButton(
+            tooltip: "delete".tr,
             onPressed: () => fileController.deleteSelected(context),
             icon: Icon(
               Icons.delete_rounded,
@@ -426,11 +433,12 @@ class _DownloadUploadPickerState extends State<_DownloadUploadPicker> {
                   final isDirectory=file is Directory;
                   final isSelected=selectedPaths.contains(file.path);
                   return ListTile(
+                    leading: FileTypeIcon(name: p.basename(file.path), isDirectory: isDirectory),
                     title: Row(
                       children: [
-                        SizedBox(
-                          width: 50,
-                          child: isDirectory ? const Icon(Icons.folder_rounded) : Checkbox(
+                        if (!isDirectory) SizedBox(
+                          width: 42,
+                          child: Checkbox(
                             value: isSelected,
                             onChanged: (value){
                               setState(() {

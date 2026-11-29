@@ -38,9 +38,9 @@ class _AddServerItemState extends State<AddServerItem> {
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: Text(widget.label)
+          child: Text(widget.label, style: Theme.of(context).textTheme.labelLarge),
         ),
-        const SizedBox(height: 5,),
+        const SizedBox(height: 5),
         TextField(
           controller: widget.controller,
           focusNode: widget.focusNode,
@@ -48,28 +48,17 @@ class _AddServerItemState extends State<AddServerItem> {
           onSubmitted: widget.onSubmitted,
           onEditingComplete: widget.onEditingComplete,
           decoration: InputDecoration(
-            border: OutlineInputBorder(),
-            isCollapsed: true,
+            isDense: true,
             contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-            hint: Text(
-              widget.hint,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey
-              ),
-            ),
+            hintText: widget.hint,
           ),
-          style: TextStyle(
-            fontSize: 14
-          ),
+          style: TextStyle(fontSize: 14),
           autocorrect: widget.enableCorrect,
           enableSuggestions: widget.enableCorrect,
           obscureText: widget.obscureText,
           keyboardType: widget.numberOnly ? TextInputType.number : null,
-          inputFormatters: widget.numberOnly ? [  
-            FilteringTextInputFormatter.digitsOnly, 
-          ] : null,  
-        )
+          inputFormatters: widget.numberOnly ? [FilteringTextInputFormatter.digitsOnly] : null,
+        ),
       ],
     );
   }

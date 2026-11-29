@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:server_express/components/icon_tile.dart';
 import 'package:server_express/components/dialogs/edit_server.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/getx/server_controller.dart';
@@ -29,88 +30,81 @@ class _ServerItemState extends State<ServerItem> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return GestureDetector(
-      onTap: ()=>connect(context),
+      onTap: () => connect(context),
       child: MouseRegion(
-        onEnter: (_)=>setState(() {
-          hover=true;
+        cursor: SystemMouseCursors.basic,
+        onEnter: (_) => setState(() {
+          hover = true;
         }),
-        onExit: (_)=>setState(() {
-          hover=false;
+        onExit: (_) => setState(() {
+          hover = false;
         }),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.secondaryContainer,
-            borderRadius: BorderRadius.circular(10),
-            border: hover ? Border.all(
-              color: Theme.of(context).colorScheme.primary,
-              width: 2.0,
-            ) : Border.all(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-              width: 2.0,
-            ),
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: hover ? colors.primary : colors.outlineVariant),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(16),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.dns_rounded),
-                    const SizedBox(width: 10,),
-                    Expanded(
-                      child: Text(
-                        widget.server.name,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16
-                        ),
-                      ),
-                    ),
+                    const IconTile(Icons.dns_rounded, Color(0xFF127B6B), size: 34),
+                    const Spacer(),
                     PopupMenuButton(
+                      style: IconButton.styleFrom(enabledMouseCursor: SystemMouseCursors.basic),
                       tooltip: "actions".tr,
                       onSelected: (value) async {
-                        if(value=='edit'){
+                        if (value == 'edit') {
                           showEditServer(context, widget.server);
-                        }else if(value=='del'){
-                          bool del=await showGeneralConfirm(context, "delServerTitle".tr, "delServerContent".tr);
-                          if(del){
+                        } else if (value == 'del') {
+                          bool del = await showGeneralConfirm(
+                            context,
+                            "delServerTitle".tr,
+                            "delServerContent".tr,
+                          );
+                          if (del) {
                             serverController.removeServer(widget.server.id);
                           }
                         }
                       },
                       itemBuilder: (context) => [
-                        PopupMenuItem(
-                          height: 35,
-                          value: "edit",
-                          child: Text('edit'.tr),
-                        ),
-                        PopupMenuItem(
-                          height: 35,
-                          value: "del",
-                          child: Text('delete'.tr),
-                        ),
+                        PopupMenuItem(height: 35, value: "edit", child: Text('edit'.tr)),
+                        PopupMenuItem(height: 35, value: "del", child: Text('delete'.tr)),
                       ],
-                      child: Icon(Icons.more_vert_rounded),
-                    )
+                      icon: const Icon(Icons.more_horiz_rounded),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 5,),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "${widget.server.username}@",
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                const Spacer(),
+                Text(
+                  widget.server.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold),
                 ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    widget.server.addr,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                const SizedBox(height: 4),
+                Text(
+                  "${widget.server.addr}:${widget.server.port}",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                Text(
+                  widget.server.username,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall!.copyWith(color: colors.onSurfaceVariant),
                 ),
               ],
             ),

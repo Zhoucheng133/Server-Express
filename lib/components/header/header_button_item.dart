@@ -1,54 +1,51 @@
 import 'package:flutter/material.dart';
 
-enum ButtonSide{
-  left,
-  mid,
-  right,
-  both,
-}
-
-class HeaderButtonItem extends StatefulWidget {
-
-  final ButtonSide buttonSide;
+class HeaderButtonItem extends StatelessWidget {
   final VoidCallback? func;
   final IconData icon;
-  final String? text;
-  final double? iconSize;
+  final String text;
+  final bool primary;
+  final bool iconOnly;
+  final Color? backgroundColor;
 
-  const HeaderButtonItem({super.key, required this.buttonSide, this.func, required this.icon, this.text, this.iconSize});
+  const HeaderButtonItem({
+    super.key,
+    this.func,
+    required this.icon,
+    required this.text,
+    this.primary = false,
+    this.iconOnly = false,
+    this.backgroundColor,
+  });
 
-  @override
-  State<HeaderButtonItem> createState() => _HeaderButtonItemState();
-}
-
-class _HeaderButtonItemState extends State<HeaderButtonItem> {
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      style: FilledButton.styleFrom(
-        shape: RoundedRectangleBorder(
-          borderRadius: widget.buttonSide==ButtonSide.left ? BorderRadius.only(
-            topLeft: Radius.circular(10),
-            bottomLeft: Radius.circular(10)
-          ) : widget.buttonSide==ButtonSide.right ? BorderRadius.only(
-            topRight: Radius.circular(10),
-            bottomRight: Radius.circular(10) 
-          ) : widget.buttonSide==ButtonSide.both ? BorderRadius.circular(10) : BorderRadius.zero
-        ),
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      ),
-      onPressed: widget.func,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            widget.icon,
-            size: widget.iconSize??17,
-          ),
-          if(widget.text!=null) const SizedBox(width: 5,),
-          if(widget.text!=null) Text(widget.text!)
-        ],
-      )
-    );
+    final style =
+        FilledButton.styleFrom(
+          backgroundColor:
+              backgroundColor ?? (primary ? const Color(0xFFAAEBD5) : const Color(0xFF355D5B)),
+          foregroundColor: primary ? const Color(0xFF123F35) : Colors.white,
+          padding: iconOnly ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 12),
+          minimumSize: const Size(40, 36),
+          visualDensity: VisualDensity.standard,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ).copyWith(
+          elevation: const WidgetStatePropertyAll(0),
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            final ink = primary ? const Color(0xFF123F35) : Colors.white;
+            if (states.contains(WidgetState.pressed)) return ink.withValues(alpha: .22);
+            if (states.contains(WidgetState.focused)) return ink.withValues(alpha: .18);
+            if (states.contains(WidgetState.hovered)) return ink.withValues(alpha: .14);
+            return Colors.transparent;
+          }),
+        );
+    final glyph = Icon(icon, size: 17);
+    if (iconOnly) {
+      return Tooltip(
+        message: text,
+        child: FilledButton(onPressed: func, style: style, child: glyph),
+      );
+    }
+    return FilledButton.icon(onPressed: func, style: style, icon: glyph, label: Text(text));
   }
 }

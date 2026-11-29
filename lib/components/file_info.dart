@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
+import 'package:server_express/components/file_type_icon.dart';
 import 'package:server_express/components/file_item.dart';
 import 'package:server_express/getx/file_controller.dart';
 import 'package:server_express/getx/general_controller.dart';
@@ -77,7 +78,7 @@ class _InfoItemState extends State<InfoItem> {
             maxLines: 3,
             style: TextStyle(
               overflow: TextOverflow.ellipsis,
-              color: Theme.of(context).brightness==Brightness.light ? Colors.grey[600] : Colors.grey[400]
+              color: Theme.of(context).colorScheme.onSurfaceVariant
             ),
           ),
         ],
@@ -97,6 +98,7 @@ class _FileInfoState extends State<FileInfo> {
       crossAxisAlignment: .start,
       spacing: 10,
       children: [
+        FileTypeIcon(name: widget.item.name, isDirectory: widget.item.isDir),
         InfoItem(label: "name".tr, value: widget.item.name),
         InfoItem(label: "path".tr, value: p.join(fileController.path.value, widget.item.name)),
         InfoItem(label: "type".tr, value: widget.item.isDir ? 'dir'.tr : 'file'.tr),

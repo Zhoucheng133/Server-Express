@@ -19,19 +19,38 @@ class TransferProgressView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (fileName.isNotEmpty) ...[
+            Text(
+              fileName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: 12),
+          ],
           LinearProgressIndicator(
+            minHeight: 6,
+            borderRadius: BorderRadius.circular(4),
             value: progress.totalBytes == 0 ? null : progress.fraction,
           ),
-          const SizedBox(height: 10),
-          Text(
-            fileName,
-            maxLines: 1,
-            style: TextStyle(
-              overflow: TextOverflow.ellipsis,
-            ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  progress.transferredLabel,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              Text(
+                "${progress.percentage}%",
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text("${progress.transferredLabel} (${progress.percentage}%)"),
         ],
       );
     });

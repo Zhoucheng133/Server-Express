@@ -35,6 +35,7 @@ Future<void> showGeneralOk(BuildContext context, String title, String content, {
     context: context, 
     builder: (context)=>StatefulBuilder(
       builder: (context, setState)=>AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(content),
         actions: [

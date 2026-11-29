@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
+import 'package:server_express/components/path_bar.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/getx/file_controller.dart';
 import 'package:server_express/getx/server_controller.dart';
@@ -50,94 +51,73 @@ class _FileViewMState extends State<FileViewM> {
   @override
   Widget build(BuildContext context) {
     return Obx(
-      ()=> PopScope(
+      () => PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
-          if(fileController.path.value=="/"){
+          if (fileController.path.value == "/") {
             disconnectServer(context);
-          }else{
+          } else {
             handleBack();
           }
         },
         child: Scaffold(
           appBar: AppBar(
-            backgroundColor: Theme.of(context).colorScheme.surface,
             scrolledUnderElevation: 0.0,
             title: Text(
               serverController.nowServer.value?.name ?? "",
               overflow: TextOverflow.ellipsis,
             ),
             leading: IconButton(
-              onPressed: fileController.path.value=="/" ? null : handleBack, 
-              icon: Icon(Icons.arrow_back_rounded)
+              onPressed: fileController.path.value == "/" ? null : handleBack,
+              icon: Icon(Icons.arrow_back_rounded),
             ),
             actions: [
               Padding(
                 padding: .only(right: 10.0),
                 child: IconButton(
-                  onPressed: () => disconnectServer(context), 
-                  icon: Icon(Icons.logout_rounded)
+                  onPressed: () => disconnectServer(context),
+                  icon: Icon(Icons.logout_rounded),
                 ),
               ),
             ],
           ),
           body: Column(
             children: [
-              SizedBox(
-                height: 35,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: p.split(fileController.path.value).length,
-                  itemBuilder: (BuildContext context, int index){
-                    if(index==0){
-                      return TextButton(
-                        onPressed: (){
-                          fileController.path.value = "/";
-                          fileController.getFiles(context);
-                          fileController.selectMode.value = false;
-                          fileController.getFiles(context);
-                        }, 
-                        child: Text("Root")
-                      );
-                    }else{
-                      return Row(
-                        children: [
-                          Text("/"),
-                          TextButton(
-                            onPressed: (){
-                              fileController.path.value = p.split(fileController.path.value).sublist(0, index+1).join("/");
-                              fileController.selectMode.value = false;
-                              fileController.getFiles(context);
-                            }, 
-                            child: Text(p.split(fileController.path.value)[index])
-                          )
-                        ],
-                      );
-                    }
+              PathBar(
+                parts: ["Root", ...p.split(fileController.path.value).skip(1)],
+                onSelected: (index) {
+                  if (index == 0) {
+                    fileController.path.value = "/";
+                    fileController.getFiles(context);
+                  } else {
+                    fileController.path.value = p
+                        .split(fileController.path.value)
+                        .sublist(0, index + 1)
+                        .join("/");
                   }
-                )
+                  fileController.selectMode.value = false;
+                  fileController.getFiles(context);
+                },
               ),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () => fileController.getFiles(context),
-                  child: ListView.builder(
+                  child: ListView.separated(
+                    separatorBuilder: (_, _) => const Divider(indent: 70),
                     itemCount: fileController.files.length,
-                    itemBuilder: (context, index)=>FileItemM(file: fileController.files[index], index: index,)
+                    itemBuilder: (context, index) =>
+                        FileItemM(file: fileController.files[index], index: index),
                   ),
                 ),
               ),
-              SizedBox(
-                height: 60,
-              )
+              SizedBox(height: 60),
             ],
           ),
           bottomSheet: Container(
             height: 60 + MediaQuery.of(context).padding.bottom,
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceContainer,
-            ),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainer),
             child: Padding(
               padding: .only(bottom: MediaQuery.of(context).padding.bottom, left: 15, right: 15),
               child: FileBottomSheet(),

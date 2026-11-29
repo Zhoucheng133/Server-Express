@@ -40,14 +40,6 @@ class _FileButtonsState extends State<FileButtons> {
     await fileController.getFiles(context);
   }
 
-  void parentFolder(BuildContext context) async {
-    if(fileController.path.value=="/"){
-      return;
-    }
-    fileController.path.value=p.dirname(fileController.path.value);
-    await fileController.getFiles(context);
-  }
-
   bool matchName(List<String> names){
     List listNames = fileController.files.map((file) => file.name).toList();
     return names.any((name) => listNames.contains(name));
@@ -297,43 +289,104 @@ class _FileButtonsState extends State<FileButtons> {
   @override
   Widget build(BuildContext context) {
     return Obx(
-      ()=>Row(
-        children: fileController.selectMode.value ? [
-          // HeaderButtonItem(buttonSide: ButtonSide.left, func: () => disconnectServer(context), icon: Icons.link_off_rounded, text: "disconnect".tr),
-          HeaderButtonItem(buttonSide: ButtonSide.left, func: ()=>selectAll(context), icon: Icons.check_box_rounded, text: "selectAll".tr),
-          HeaderButtonItem(buttonSide: ButtonSide.mid, func: ()=>fileController.deleteSelected(context), icon: Icons.delete_rounded, text: "delete".tr),
-          HeaderButtonItem(buttonSide: ButtonSide.mid, func: ()=>fileController.downloadSelected(context), icon: Icons.download_rounded, text: "download".tr),
-          HeaderButtonItem(
-            buttonSide: ButtonSide.mid,
-            func: () => fileController.prepareCopy(context, fileController.files.where((e) => e.selcted).toList()),
-            icon: Icons.copy_rounded,
-            text: "copy".tr,
-          ),
-          HeaderButtonItem(
-            buttonSide: ButtonSide.mid,
-            func: () => fileController.prepareMove(context, fileController.files.where((e) => e.selcted).toList()),
-            icon: Icons.drive_file_move_rounded,
-            text: "move".tr,
-          ),
-          HeaderButtonItem(buttonSide: ButtonSide.mid, func: ()=>fileController.toggleSelectMode(), icon: Icons.check_box_outline_blank_rounded, text: "unselect".tr),
-          HeaderButtonItem(buttonSide: ButtonSide.right, func: ()=>refreshFiles(context), icon: Icons.refresh_rounded, text: "refresh".tr),
-        ] : [
-          if (fileController.clipboardAction.value == ClipBoardAction.none) HeaderButtonItem(buttonSide: ButtonSide.left, func: ()=>disconnectServer(context), icon: Icons.link_off_rounded, text: "disconnect".tr),
-          if (fileController.clipboardAction.value == ClipBoardAction.none) HeaderButtonItem(buttonSide: ButtonSide.mid, func: ()=>upload(context), icon: Icons.upload_file_rounded, text: "upload".tr),
-          HeaderButtonItem(buttonSide: fileController.clipboardAction.value == ClipBoardAction.none ? ButtonSide.mid : ButtonSide.left, func: ()=>addFolder(context), icon: Icons.create_new_folder_rounded, text: "addFolder".tr),
-          HeaderButtonItem(buttonSide: ButtonSide.mid, func: ()=>parentFolder(context), icon: Icons.keyboard_arrow_up_rounded, text: "parentFolder".tr),
-          if (fileController.clipboardAction.value != ClipBoardAction.none && fileController.clipboardFiles.isNotEmpty)
-            HeaderButtonItem(
-              buttonSide: ButtonSide.mid,
-              func: () => fileController.pasteFiles(context),
-              icon: Icons.paste_rounded,
-              text: fileController.clipboardAction.value==ClipBoardAction.copy ? "paste".tr : "move".tr,
-            ),
-          if (fileController.clipboardAction.value == ClipBoardAction.none) HeaderButtonItem(buttonSide: ButtonSide.mid, func: ()=>fileController.toggleSelectMode(), icon: Icons.check_box_rounded, text: "select".tr),
-          if (fileController.clipboardAction.value != ClipBoardAction.none) HeaderButtonItem(buttonSide: ButtonSide.mid, func: ()=>fileController.cancelCopyMove(), icon: Icons.cancel_rounded, text: "cancel".tr),
-          HeaderButtonItem(buttonSide: ButtonSide.right, func: ()=>refreshFiles(context), icon: Icons.refresh_rounded, text: "refresh".tr),
-        ],
-      )
+      () => Row(
+        spacing: 6,
+        mainAxisSize: MainAxisSize.min,
+        children: fileController.selectMode.value
+            ? [
+                HeaderButtonItem(
+                  func: () => selectAll(context),
+                  icon: Icons.check_box_rounded,
+                  text: "selectAll".tr,
+                ),
+                HeaderButtonItem(
+                  func: () => fileController.deleteSelected(context),
+                  icon: Icons.delete_rounded,
+                  text: "delete".tr,
+                ),
+                HeaderButtonItem(
+                  func: () => fileController.downloadSelected(context),
+                  icon: Icons.download_rounded,
+                  text: "download".tr,
+                ),
+                HeaderButtonItem(
+                  func: () => fileController.prepareCopy(
+                    context,
+                    fileController.files.where((e) => e.selcted).toList(),
+                  ),
+                  icon: Icons.copy_rounded,
+                  text: "copy".tr,
+                ),
+                HeaderButtonItem(
+                  func: () => fileController.prepareMove(
+                    context,
+                    fileController.files.where((e) => e.selcted).toList(),
+                  ),
+                  icon: Icons.drive_file_move_rounded,
+                  text: "move".tr,
+                ),
+                HeaderButtonItem(
+                  func: () => fileController.toggleSelectMode(),
+                  icon: Icons.check_box_outline_blank_rounded,
+                  text: "unselect".tr,
+                ),
+                HeaderButtonItem(
+                  iconOnly: true,
+                  func: () => refreshFiles(context),
+                  icon: Icons.refresh_rounded,
+                  text: "refresh".tr,
+                ),
+              ]
+            : [
+                if (fileController.clipboardAction.value == ClipBoardAction.none)
+                  HeaderButtonItem(
+                    primary: true,
+                    func: () => upload(context),
+                    icon: Icons.upload_file_rounded,
+                    text: "upload".tr,
+                  ),
+                HeaderButtonItem(
+                  func: () => addFolder(context),
+                  icon: Icons.create_new_folder_rounded,
+                  text: "addFolder".tr,
+                ),
+                if (fileController.clipboardAction.value != ClipBoardAction.none &&
+                    fileController.clipboardFiles.isNotEmpty)
+                  HeaderButtonItem(
+                    func: () => fileController.pasteFiles(context),
+                    icon: Icons.paste_rounded,
+                    text: fileController.clipboardAction.value == ClipBoardAction.copy
+                        ? "paste".tr
+                        : "move".tr,
+                  ),
+                if (fileController.clipboardAction.value == ClipBoardAction.none)
+                  HeaderButtonItem(
+                    func: () => fileController.toggleSelectMode(),
+                    icon: Icons.check_box_rounded,
+                    text: "select".tr,
+                  ),
+                if (fileController.clipboardAction.value != ClipBoardAction.none)
+                  HeaderButtonItem(
+                    func: () => fileController.cancelCopyMove(),
+                    icon: Icons.cancel_rounded,
+                    text: "cancel".tr,
+                  ),
+                HeaderButtonItem(
+                  iconOnly: true,
+                  func: () => refreshFiles(context),
+                  icon: Icons.refresh_rounded,
+                  text: "refresh".tr,
+                ),
+                if (fileController.clipboardAction.value == ClipBoardAction.none)
+                  HeaderButtonItem(
+                    iconOnly: true,
+                    backgroundColor: const Color(0xFFB8323C),
+                    func: () => disconnectServer(context),
+                    icon: Icons.link_off_rounded,
+                    text: "disconnect".tr,
+                  ),
+              ],
+      ),
     );
   }
 }

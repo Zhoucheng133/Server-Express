@@ -15,15 +15,15 @@ class SettingItem extends StatefulWidget {
 class _SettingItemState extends State<SettingItem> {
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
       child: Row(
         children: [
           Expanded(
             child: Text(
               widget.label,
               style: TextStyle(
-                color: widget.enabled ? null : Colors.grey,
+                color: widget.enabled ? null : Theme.of(context).disabledColor,
               ),
             )
           ),

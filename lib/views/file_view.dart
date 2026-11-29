@@ -1,6 +1,7 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:server_express/components/path_bar.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/components/file_item.dart';
 import 'package:server_express/components/header/file_header.dart';
@@ -98,49 +99,40 @@ class _FileViewState extends State<FileView> {
         dragUpload(context, detail.files);
       },
       child: Obx(
-        ()=>Column(
+        () => Column(
           children: [
             FileHeader(),
-            SizedBox(
-              height: 35,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: p.split(fileController.path.value).length,
-                itemBuilder: (BuildContext context, int index){
-                  if(index==0){
-                    return TextButton(
-                      onPressed: (){
-                        fileController.path.value = "/";
-                        fileController.getFiles(context);
-                        fileController.selectMode.value = false;
-                        fileController.getFiles(context);
-                      }, 
-                      child: Text("Root")
-                    );
-                  }else{
-                    return Row(
-                      children: [
-                        Text("/"),
-                        TextButton(
-                          onPressed: (){
-                            fileController.path.value = p.split(fileController.path.value).sublist(0, index+1).join("/");
-                            fileController.selectMode.value = false;
-                            fileController.getFiles(context);
-                          }, 
-                          child: Text(p.split(fileController.path.value)[index])
-                        )
-                      ],
-                    );
-                  }
+            PathBar(
+              parts: ["Root", ...p.split(fileController.path.value).skip(1)],
+              onSelected: (index) {
+                if (index == 0) {
+                  fileController.path.value = "/";
+                  fileController.getFiles(context);
+                } else {
+                  fileController.path.value = p
+                      .split(fileController.path.value)
+                      .sublist(0, index + 1)
+                      .join("/");
                 }
-              )
+                fileController.selectMode.value = false;
+                fileController.getFiles(context);
+              },
             ),
             Expanded(
-              child: ListView.builder(
-                itemCount: fileController.files.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return FileItem(file: fileController.files[index], index: index,);
-                },
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ListView.separated(
+                  separatorBuilder: (_, _) => const Divider(indent: 68),
+                  itemCount: fileController.files.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return FileItem(file: fileController.files[index], index: index);
+                  },
+                ),
               ),
             ),
           ],

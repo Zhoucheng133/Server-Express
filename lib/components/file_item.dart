@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:server_express/components/file_type_icon.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/components/file_info.dart';
 import 'package:server_express/components/transfer_progress.dart';
@@ -293,31 +294,35 @@ class _FileItemState extends State<FileItem> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onSecondaryTapDown: (val)=>showFuncMenu(context, val),
+      onSecondaryTapDown: (val) => showFuncMenu(context, val),
       child: ListTile(
         mouseCursor: SystemMouseCursors.basic,
-        leading: Obx(()=>
-          Row(
+        leading: Obx(
+          () => Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if(fileController.selectMode.value) Checkbox(
-                splashRadius: 0,
-                value: widget.file.selcted,
-                onChanged: (val){
-                  fileController.files[widget.index].selcted=val!;
-                  fileController.files.refresh();
-                },
-              ),
-              widget.file.isDir ? Icon(Icons.folder_rounded) : Icon(Icons.insert_drive_file_rounded)
+              if (fileController.selectMode.value)
+                Checkbox(
+                  mouseCursor: SystemMouseCursors.basic,
+                  splashRadius: 0,
+                  value: widget.file.selcted,
+                  onChanged: (val) {
+                    fileController.files[widget.index].selcted = val!;
+                    fileController.files.refresh();
+                  },
+                ),
+              FileTypeIcon(name: widget.file.name, isDirectory: widget.file.isDir),
             ],
           ),
         ),
-        title: Text(
-          widget.file.name,
-          overflow: TextOverflow.ellipsis,
+        title: Text(widget.file.name, overflow: TextOverflow.ellipsis),
+        trailing: Text(
+          widget.file.size != null ? formatSize(widget.file.size!) : "",
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
-        trailing: Text(widget.file.size != null ? formatSize(widget.file.size!) : ""),
-        onTap: ()=>openHandler(context),
+        onTap: () => openHandler(context),
       ),
     );
   }

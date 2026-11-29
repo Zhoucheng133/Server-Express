@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:server_express/components/header/workspace_header.dart';
 import 'package:get/get.dart';
 import 'package:server_express/components/header/file_buttons.dart';
-import 'package:server_express/getx/file_controller.dart';
 import 'package:server_express/getx/server_controller.dart';
 
 class FileHeader extends StatefulWidget {
@@ -13,32 +13,14 @@ class FileHeader extends StatefulWidget {
 
 class _FileHeaderState extends State<FileHeader> {
 
-  final FileController fileController=Get.find();
   final ServerController serverController=Get.find();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Text(
-              serverController.nowServer.value==null ? '' : serverController.nowServer.value!.name,
-              style: TextStyle(
-                fontSize: 18,
-                color: Theme.of(context).colorScheme.primary
-              ),
-            ),
-            Expanded(
-              child: Container(),
-            ),
-            FileButtons()
-          ],
-        ),
-        Divider(
-          thickness: 2,
-        )
-      ],
+    return WorkspaceHeader(
+      title: serverController.nowServer.value?.name ?? "",
+      icon: Icons.folder_open_rounded,
+      actions: const FileButtons(),
     );
   }
 }
