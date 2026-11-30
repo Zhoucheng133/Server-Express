@@ -44,6 +44,8 @@ ButtonStyle headerButtonStyle({
   return FilledButton.styleFrom(
     backgroundColor:
         backgroundColor ?? (primary ? const Color(0xFFAAEBD5) : const Color(0xFF355D5B)),
+    disabledBackgroundColor: const Color(0x14FFFFFF),
+    disabledForegroundColor: Colors.white38,
     foregroundColor: primary ? const Color(0xFF123F35) : Colors.white,
     padding: iconOnly ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 12),
     minimumSize: const Size(40, 36),

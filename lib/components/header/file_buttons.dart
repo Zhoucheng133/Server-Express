@@ -288,11 +288,13 @@ class _FileButtonsState extends State<FileButtons> {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => Row(
+    return Obx(() {
+      final selecting = fileController.selectMode.value;
+      final hasSelection = selecting && fileController.files.any((file) => file.selcted);
+      return Row(
         spacing: 6,
         mainAxisSize: MainAxisSize.min,
-        children: fileController.selectMode.value
+        children: selecting
             ? [
                 HeaderButtonItem(
                   func: () => selectAll(context),
@@ -301,17 +303,18 @@ class _FileButtonsState extends State<FileButtons> {
                 ),
                 HeaderButtonItem(
                   iconOnly: true,
-                  func: () => fileController.deleteSelected(context),
+                  func: hasSelection ? () => fileController.deleteSelected(context) : null,
                   icon: Icons.delete_rounded,
                   text: "delete".tr,
                 ),
                 HeaderButtonItem(
                   iconOnly: true,
-                  func: () => fileController.downloadSelected(context),
+                  func: hasSelection ? () => fileController.downloadSelected(context) : null,
                   icon: Icons.download_rounded,
                   text: "download".tr,
                 ),
                 PopupMenuButton<ClipBoardAction>(
+                  enabled: hasSelection,
                   tooltip: "${'copy'.tr} / ${'move'.tr}",
                   icon: const Icon(Icons.file_copy_outlined, size: 17),
                   position: PopupMenuPosition.under,
@@ -401,7 +404,7 @@ class _FileButtonsState extends State<FileButtons> {
                     text: "disconnect".tr,
                   ),
               ],
-      ),
-    );
+      );
+    });
   }
 }
