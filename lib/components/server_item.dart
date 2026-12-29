@@ -75,8 +75,8 @@ class _ServerItemState extends State<ServerItem> {
                         }
                       },
                       itemBuilder: (context) => [
-                        PopupMenuItem(height: 35, value: "edit", child: Text('edit'.tr)),
-                        PopupMenuItem(height: 35, value: "del", child: Text('delete'.tr)),
+                        PopupMenuItem(height: 40, value: "edit", child: Text('edit'.tr)),
+                        PopupMenuItem(height: 40, value: "del", child: Text('delete'.tr)),
                       ],
                       icon: const Icon(Icons.more_horiz_rounded),
                     ),

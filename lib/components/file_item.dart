@@ -74,7 +74,7 @@ class _FileItemState extends State<FileItem> {
       ),
       items: [
         if(widget.file.isDir) PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "open",
           child: Row(
             children: [
@@ -88,7 +88,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "download",
           child: Row(
             children: [
@@ -102,7 +102,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "rename",
           child: Row(
             children: [
@@ -116,7 +116,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "delete",
           child: Row(
             children: [
@@ -130,7 +130,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "copy",
           child: Row(
             children: [
@@ -144,7 +144,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "move",
           child: Row(
             children: [
@@ -158,7 +158,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "copyPath",
           child: Row(
             children: [
@@ -172,7 +172,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "copyDirPath",
           child: Row(
             children: [
@@ -186,7 +186,7 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         PopupMenuItem(
-          height: 35,
+          height: 40,
           value: "info",
           child: Row(
             children: [
