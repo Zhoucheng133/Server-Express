@@ -1,3 +1,4 @@
+import 'package:server_express/components/transfer_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
@@ -73,6 +74,7 @@ class _FileViewMState extends State<FileViewM> {
               icon: Icon(Icons.arrow_back_rounded),
             ),
             actions: [
+              const TransferButton(),
               Padding(
                 padding: .only(right: 10.0),
                 child: IconButton(

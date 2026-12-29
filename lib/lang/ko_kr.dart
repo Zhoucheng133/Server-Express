@@ -1,4 +1,13 @@
 const Map<String, String> koKR = {
+  'transfers': '전송',
+  'emptyTransfers': '전송 없음',
+  'scanning': '스캔 중',
+  'running': '전송 중',
+  'cancelling': '취소 중',
+  'completed': '완료',
+  'cancelled': '취소됨',
+  'failed': '실패',
+  'forgetTask': '기록 삭제',
   'serverList': '서버 목록',
   'addServer': '서버 추가',
   'serverName': '서버 이름',

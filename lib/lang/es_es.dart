@@ -1,4 +1,13 @@
 const Map<String, String> esES = {
+  'transfers': 'Transferencias',
+  'emptyTransfers': 'Sin transferencias',
+  'scanning': 'Explorando',
+  'running': 'Transfiriendo',
+  'cancelling': 'Cancelando',
+  'completed': 'Completada',
+  'cancelled': 'Cancelada',
+  'failed': 'Error',
+  'forgetTask': 'Quitar del historial',
   'serverList': 'Lista de Servidores',
   'addServer': 'Añadir Servidor',
   'serverName': 'Nombre del Servidor',

@@ -8,7 +8,6 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:server_express/components/file_type_icon.dart';
 import 'package:server_express/components/dialogs/general.dart';
-import 'package:server_express/components/transfer_progress.dart';
 import 'package:server_express/getx/file_controller.dart';
 import 'package:server_express/getx/ssh_controller.dart';
 
@@ -25,7 +24,7 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
   final sshController=Get.find<SshController>();
 
   // 上传相关
-  RxString progressFileName=RxString("");
+
 
   void addFolder(BuildContext context){
     TextEditingController controller=TextEditingController();
@@ -114,78 +113,11 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
     fileController.files.refresh();
   }
 
-  bool matchName(List<String> names){
-    List listNames = fileController.files.map((file) => file.name).toList();
-    return names.any((name) => listNames.contains(name));
-  }
-
-  Future<void> uploadHandler(BuildContext context, List<String> paths) async {
-    List<String> fileNames=paths.map((path) => p.basename(path)).toList();
-      
-    if(matchName(fileNames) && context.mounted){
-      showGeneralOk(context, "uploadFail".tr, "fileNameRepeat".tr);
-      return;
-    }
-    
-    bool cancelled=false;
-    if(context.mounted){
-      showDialog(
-        context: context, 
-        barrierDismissible: false, 
-        builder: (context)=>AlertDialog(
-          title: Text("uploading".tr),
-          content: SizedBox(
-            width: 300,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Obx(
-                  () => TransferProgressView(
-                    fallbackFileName: progressFileName.value,
-                  ),
-                ),
-              ]
-            ),
-          ),
-          actions: [
-            TextButton(
-              child: Text("cancel".tr),
-              onPressed: (){
-                cancelled=true;
-                sshController.cancelTransfer();
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        ),
-      );
-    }
-
-    for(String path in paths){
-      if(cancelled) break;
-      progressFileName.value=p.basename(path);
-      String msg=await sshController.sftpUpload(p.join(fileController.path.value, p.basename(path)), path);
-      if(msg.contains("OK") || cancelled){
-        if(context.mounted) await fileController.getFiles(context);
-      }else{
-        if(context.mounted) Navigator.pop(context);
-        if(context.mounted) showGeneralOk(context, "uploadFail".tr, msg);
-        progressFileName.value = "";
-        return;
-      }
-    }
-
-    if(context.mounted && !cancelled) Navigator.pop(context);
-    progressFileName.value = "";
-  }
-
   Future<void> uploadFromFile(BuildContext context) async {
-    // FilePickerResult? result = await FilePicker.platform.pickFiles(allowMultiple: true);
     List<PlatformFile> files = await FilePicker.pickFiles();
     if (files.isNotEmpty && context.mounted) {
-      // List<String> paths = result.paths.whereType<String>().toList();
-      List<String> paths = files.map((item)=>item.path!).toList();
-      await uploadHandler(context, paths);
+      List<String> paths = files.map((item)=>item.path).whereType<String>().toList();
+      await fileController.uploadPaths(context, paths);
     }
   }
 
@@ -195,7 +127,7 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
     
     if (context.mounted && selectedImages.isNotEmpty) {
       List<String> paths = selectedImages.map((item)=> item.path).toList();
-      await uploadHandler(context, paths);
+      await fileController.uploadPaths(context, paths);
     }
   }
 
@@ -214,7 +146,7 @@ class _FileBottomSheetState extends State<FileBottomSheet> {
       builder: (_) => _DownloadUploadPicker(rootPath: downloadPath),
     );
     if(context.mounted && paths!=null && paths.isNotEmpty){
-      await uploadHandler(context, paths);
+      await fileController.uploadPaths(context, paths);
     }
   }
 

@@ -1,4 +1,13 @@
 const Map<String, String> enUS = {
+  'transfers': 'Transfers',
+  'emptyTransfers': 'No transfers',
+  'scanning': 'Scanning',
+  'running': 'Transferring',
+  'cancelling': 'Cancelling',
+  'completed': 'Completed',
+  'cancelled': 'Cancelled',
+  'failed': 'Failed',
+  'forgetTask': 'Remove record',
   'serverList': 'Server List',
   'addServer': 'Add Server',
   'serverName': 'Server Name',

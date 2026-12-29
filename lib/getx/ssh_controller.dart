@@ -7,64 +7,53 @@ import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
-// func SSHLogin(url *C.char, port *C.char, username *C.char, password *C.char) *C.char 
-typedef SSHLoginNative = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
-typedef SSHLoginDart = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
+typedef _Str = Pointer<Utf8>;
+typedef _Zero = _Str Function();
+typedef _One = _Str Function(_Str);
+typedef _Two = _Str Function(_Str, _Str);
+typedef _Three = _Str Function(_Str, _Str, _Str);
+typedef _Four = _Str Function(_Str, _Str, _Str, _Str);
 
-// func SftpList(path *C.char) *C.char 
-typedef SftpListNative = Pointer<Utf8> Function(Pointer<Utf8>);
-typedef SftpListDart = Pointer<Utf8> Function(Pointer<Utf8>);
+final _core = dylibPath();
+final _free = _core.lookupFunction<Void Function(_Str), void Function(_Str)>(
+  'FreeString',
+);
 
-// func SftpDownload(path *C.char, local *C.char) *C.char 
-typedef SftpDownloadNative = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
-typedef SftpDownloadDart = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
+String _invoke((String, List<String>) call) => using((arena) {
+  final (name, args) = call;
+  final values = args.map((arg) => arg.toNativeUtf8(allocator: arena)).toList();
+  final result = switch (values) {
+    [] => _core.lookupFunction<_Zero, _Zero>(name)(),
+    [var a] => _core.lookupFunction<_One, _One>(name)(a),
+    [var a, var b] => _core.lookupFunction<_Two, _Two>(name)(a, b),
+    [var a, var b, var c] => _core.lookupFunction<_Three, _Three>(name)(
+      a,
+      b,
+      c,
+    ),
+    [var a, var b, var c, var d] => _core.lookupFunction<_Four, _Four>(name)(
+      a,
+      b,
+      c,
+      d,
+    ),
+    _ => throw ArgumentError(name),
+  };
+  try {
+    return result.toDartString();
+  } finally {
+    _free(result);
+  }
+});
 
-// func SftpDelete(path *C.char) *C.char 
-typedef SftpDeleteNative = Pointer<Utf8> Function(Pointer<Utf8>);
-typedef SftpDeleteDart = Pointer<Utf8> Function(Pointer<Utf8>);
-
-// func SftpRename(path *C.char, newName *C.char) *C.char 
-typedef SftpRenameNative = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
-typedef SftpRenameDart = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
-
-// func SftpCopy(path *C.char, dest *C.char, filesJson *C.char) *C.char
-typedef SftpCopyNative = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
-typedef SftpCopyDart = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
-
-// func SftpMove(path *C.char, dest *C.char, filesJson *C.char) *C.char
-typedef SftpMoveNative = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
-typedef SftpMoveDart = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Utf8>);
-
-// func Disconnect() *C.char
-typedef DisconnectNative = Pointer<Utf8> Function();
-typedef DisconnectDart = Pointer<Utf8> Function();
-
-// func SftpUpload(path *C.char, local *C.char) *C.char
-typedef SftpUploadNative = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
-typedef SftpUploadDart = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
-
-// func SftpMkdir(path *C.char, name *C.char) *C.char
-typedef SftpMkdirNative = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
-typedef SftpMkdirDart = Pointer<Utf8> Function(Pointer<Utf8>, Pointer<Utf8>);
-
-// func SftpCancel() *C.char
-typedef SftpCancelNative = Pointer<Utf8> Function();
-typedef SftpCancelDart = Pointer<Utf8> Function();
-
-// func SftpTransferProgress() *C.char
-typedef SftpTransferProgressNative = Pointer<Utf8> Function();
-typedef SftpTransferProgressDart = Pointer<Utf8> Function();
-typedef FreeStringNative = Void Function(Pointer<Utf8>);
-typedef FreeStringDart = void Function(Pointer<Utf8>);
-
-DynamicLibrary dylibPath(){
-  if(Platform.isWindows){
+DynamicLibrary dylibPath() {
+  if (Platform.isWindows) {
     return DynamicLibrary.open("core.dll");
-  }else if(Platform.isMacOS){
+  } else if (Platform.isMacOS) {
     return DynamicLibrary.open("core.dylib");
-  }else if(Platform.isIOS){
+  } else if (Platform.isIOS) {
     return DynamicLibrary.process();
-  }else{
+  } else {
     return DynamicLibrary.open("core.so");
   }
 }
@@ -128,191 +117,54 @@ class TransferProgress {
 class SshController extends GetxController {
   final transferProgress = TransferProgress.empty().obs;
   Timer? _progressTimer;
-  static String sshLoginHandler(List params){
-    String url=params[0];
-    String port=params[1];
-    String username=params[2];
-    String password=params[3];
-    final dynamicLib=dylibPath();
-    final SSHLoginDart sshLogin=dynamicLib
-    .lookup<NativeFunction<SSHLoginNative>>('SSHLogin')
-    .asFunction();
+  bool get parallelTransfers => _core.providesSymbol('SftpTransferStart');
 
-    return sshLogin(url.toNativeUtf8(), port.toNativeUtf8(), username.toNativeUtf8(), password.toNativeUtf8()).toDartString();
+  // These calls only access the in-memory registry. Network I/O runs in Go.
+  dynamic _transfer(String method, [String? arg]) {
+    final response = jsonDecode(
+      _invoke(('SftpTransfer$method', [if (arg != null) arg])),
+    );
+    if (response['ok'] != true) throw StateError(response['error']);
+    return response['data'];
   }
 
-  static String sftpListHandler(String path){
-    final dynamicLib=dylibPath();
-    final SftpListDart sftpList=dynamicLib
-    .lookup<NativeFunction<SftpListNative>>('SftpList')
-    .asFunction();
+  List<String> startTasks(List<Map<String, String>> requests) =>
+      List<String>.from(_transfer('Start', jsonEncode(requests)));
+  List<TransferTask> listTasks() => [
+    for (final item in _transfer('List')) TransferTask(item),
+  ];
+  TransferTask getTask(String id) => TransferTask(_transfer('Get', id));
+  void cancelTask(String id) => _transfer('Cancel', id);
+  void forgetTask(String id) => _transfer('Forget', id);
 
-    return sftpList(path.toNativeUtf8()).toDartString();
-  }
-
-  static String sftpDownloadHandler(List params){
-    String path=params[0];
-    String local=params[1];
-    final dynamicLib=dylibPath();
-    final SftpDownloadDart sftpDownload=dynamicLib
-    .lookup<NativeFunction<SftpDownloadNative>>('SftpDownload')
-    .asFunction();
-
-    return sftpDownload(path.toNativeUtf8(), local.toNativeUtf8()).toDartString();
-  }
-
-  static String transferProgressHandler(List params) {
-    final dynamicLib=dylibPath();
-    final SftpTransferProgressDart getProgress = dynamicLib
-        .lookup<NativeFunction<SftpTransferProgressNative>>(
-          'SftpTransferProgress',
-        )
-        .asFunction();
-    final FreeStringDart freeString = dynamicLib
-        .lookup<NativeFunction<FreeStringNative>>('FreeString')
-        .asFunction();
-    final result = getProgress();
-    try {
-      return result.toDartString();
-    } finally {
-      freeString(result);
-    }
-  }
-
-  static String sftpDeleteHandler(String path){
-    final dynamicLib=dylibPath();
-    final SftpDeleteDart sftpDelete=dynamicLib
-    .lookup<NativeFunction<SftpDeleteNative>>('SftpDelete')
-    .asFunction();
-
-    return sftpDelete(path.toNativeUtf8()).toDartString();
-  }
-
-  static String sftpRenameHandler(List params){
-    String path=params[0]; 
-    String newName=params[1];
-    final dynamicLib=dylibPath();
-    final SftpRenameDart sftpDownload=dynamicLib
-    .lookup<NativeFunction<SftpRenameDart>>('SftpRename')
-    .asFunction();
-
-    return sftpDownload(path.toNativeUtf8(), newName.toNativeUtf8()).toDartString();
-  }
-
-  static String uploadHandler(List params){
-    String path=params[0]; 
-    String local=params[1];
-
-    final dynamicLib=dylibPath();
-    final SftpUploadDart sftpUpload=dynamicLib
-    .lookup<NativeFunction<SftpUploadDart>>('SftpUpload')
-    .asFunction();
-
-    return sftpUpload(path.toNativeUtf8(), local.toNativeUtf8()).toDartString();
-  }
-
-  static String mkdirHandler(List params){
-    String path=params[0];
-    String name=params[1];
-    final dynamicLib=dylibPath();
-    final SftpMkdirDart sftpMkdir=dynamicLib
-    .lookup<NativeFunction<SftpMkdirNative>>('SftpMkdir')
-    .asFunction();
-
-    return sftpMkdir(path.toNativeUtf8(), name.toNativeUtf8()).toDartString();
-  }
-
-  static String disconnectHandler(List params){
-    final dynamicLib=dylibPath();
-    final DisconnectDart disconnect=dynamicLib
-    .lookup<NativeFunction<DisconnectDart>>('Disconnect')
-    .asFunction();
-
-    return disconnect().toDartString();
-  }
-
-  static String cancelTransferHandler(List params){
-    final dynamicLib=dylibPath();
-    final SftpCancelDart cancel=dynamicLib
-    .lookup<NativeFunction<SftpCancelNative>>('SftpCancel')
-    .asFunction();
-
-    return cancel().toDartString();
-  }
-
-  static String sftpCopyHandler(List params){
-    String path=params[0];
-    String dest=params[1];
-    String filesJson=params[2];
-    final dynamicLib=dylibPath();
-    final SftpCopyDart sftpCopy=dynamicLib
-    .lookup<NativeFunction<SftpCopyNative>>('SftpCopy')
-    .asFunction();
-
-    return sftpCopy(path.toNativeUtf8(), dest.toNativeUtf8(), filesJson.toNativeUtf8()).toDartString();
-  }
-
-  static String sftpMoveHandler(List params){
-    String path=params[0];
-    String dest=params[1];
-    String filesJson=params[2];
-    final dynamicLib=dylibPath();
-    final SftpMoveDart sftpMove=dynamicLib
-    .lookup<NativeFunction<SftpMoveNative>>('SftpMove')
-    .asFunction();
-
-    return sftpMove(path.toNativeUtf8(), dest.toNativeUtf8(), filesJson.toNativeUtf8()).toDartString();
-  }
-
-  Future<String> sshLogin(String url, String port, String username, String password) async {
-    return await compute(sshLoginHandler, [url, port, username, password]);
-  }
-
-  Future<String> disconnect() async {
-    return await compute(disconnectHandler, []);
-  }
-
-  Future<String> sftpList(String path) async {
-    return await compute(sftpListHandler, path);
-  }
-
-  Future<String> sftpDownload(String path, String local) async {
-    return _runTransfer(() => compute(sftpDownloadHandler, [path, local]));
-  }
-
-  Future<String> sftpDelete(String path) async {
-    return await compute(sftpDeleteHandler, path);
-  }
-
-  Future<String> sftpRename(String path, String newName) async {
-    return await compute(sftpRenameHandler, [path, newName]);
-  }
-
-  Future<String> sftpUpload(String path, String local) async {
-    return _runTransfer(() => compute(uploadHandler, [path, local]));
-  }
-
-  Future<String> sftpMkdir(String path, String name) async {
-    return await compute(mkdirHandler, [path, name]);
-  }
-
-  Future<String> sftpCopy(String path, String dest, String filesJson) async {
-    return _runTransfer(() => compute(sftpCopyHandler, [path, dest, filesJson]));
-  }
-
-  Future<String> sftpMove(String path, String dest, String filesJson) async {
-    return _runTransfer(() => compute(sftpMoveHandler, [path, dest, filesJson]));
-  }
-
-  Future<String> cancelTransfer() async {
-    _progressTimer?.cancel();
-    _progressTimer = null;
-    return await compute(cancelTransferHandler, []);
-  }
+  Future<String> _call(String name, [List<String> args = const []]) =>
+      compute(_invoke, (name, args));
+  Future<String> sshLogin(
+    String url,
+    String port,
+    String username,
+    String password,
+  ) => _call('SSHLogin', [url, port, username, password]);
+  Future<String> disconnect() => _call('Disconnect');
+  Future<String> sftpList(String path) => _call('SftpList', [path]);
+  Future<String> sftpDelete(String path) => _call('SftpDelete', [path]);
+  Future<String> sftpRename(String path, String name) =>
+      _call('SftpRename', [path, name]);
+  Future<String> sftpMkdir(String path, String name) =>
+      _call('SftpMkdir', [path, name]);
+  Future<String> sftpCopy(String path, String dest, String filesJson) =>
+      _runTransfer(() => _call('SftpCopy', [path, dest, filesJson]));
+  Future<String> sftpMove(String path, String dest, String filesJson) =>
+      _runTransfer(() => _call('SftpMove', [path, dest, filesJson]));
+  Future<String> sftpUpload(String path, String local) =>
+      _call('SftpUpload', [path, local]);
+  Future<String> sftpDownload(String path, String local) =>
+      _call('SftpDownload', [path, local]);
+  Future<String> cancelTransfer() => _call('SftpCancel');
 
   Future<void> _refreshTransferProgress() async {
     try {
-      final response = await compute(transferProgressHandler, []);
+      final response = await _call('SftpTransferProgress');
       transferProgress.value = TransferProgress.fromJson(jsonDecode(response));
     } catch (_) {}
   }
@@ -337,4 +189,26 @@ class SshController extends GetxController {
     _progressTimer?.cancel();
     super.onClose();
   }
+}
+
+class TransferTask {
+  final String id, direction, local, remote, state;
+  final String? error;
+  final TransferProgress progress;
+  TransferTask(Map<String, dynamic> data)
+    : id = data['id'],
+      direction = data['direction'],
+      local = data['local'],
+      remote = data['remote'],
+      state = data['state'],
+      error = data['error'],
+      progress = TransferProgress.fromJson(data);
+  bool get active => progress.active;
+  double? get fraction => state == 'completed'
+      ? 1
+      : progress.totalBytes > 0
+      ? progress.fraction
+      : active
+      ? null
+      : 0;
 }

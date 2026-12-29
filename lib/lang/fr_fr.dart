@@ -1,4 +1,13 @@
 const Map<String, String> frFR = {
+  'transfers': 'Transferts',
+  'emptyTransfers': 'Aucun transfert',
+  'scanning': 'Analyse',
+  'running': 'En cours',
+  'cancelling': 'Annulation',
+  'completed': 'Terminé',
+  'cancelled': 'Annulé',
+  'failed': 'Échec',
+  'forgetTask': 'Retirer de la liste',
   'serverList': 'Liste des Serveurs',
   'addServer': 'Ajouter un Serveur',
   'serverName': 'Nom du Serveur',

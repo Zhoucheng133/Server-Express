@@ -1,4 +1,13 @@
 const Map<String, String> zhTW = {
+  'transfers': '傳輸',
+  'emptyTransfers': '暫無傳輸任務',
+  'scanning': '掃描中',
+  'running': '傳輸中',
+  'cancelling': '取消中',
+  'completed': '已完成',
+  'cancelled': '已取消',
+  'failed': '失敗',
+  'forgetTask': '移除紀錄',
   'serverList': '伺服器列表',
   'addServer': '新增伺服器',
   'serverName': '伺服器名稱',

@@ -1,4 +1,13 @@
 const Map<String, String> ptPT = {
+  'transfers': 'Transferências',
+  'emptyTransfers': 'Sem transferências',
+  'scanning': 'A analisar',
+  'running': 'A transferir',
+  'cancelling': 'A cancelar',
+  'completed': 'Concluída',
+  'cancelled': 'Cancelada',
+  'failed': 'Falhou',
+  'forgetTask': 'Remover do histórico',
   'serverList': 'Lista de Servidores',
   'addServer': 'Adicionar Servidor',
   'serverName': 'Nome do Servidor',

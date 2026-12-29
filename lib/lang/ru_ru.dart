@@ -1,4 +1,13 @@
 const Map<String, String> ruRU = {
+  'transfers': 'Передачи',
+  'emptyTransfers': 'Нет передач',
+  'scanning': 'Сканирование',
+  'running': 'Передача',
+  'cancelling': 'Отмена',
+  'completed': 'Завершено',
+  'cancelled': 'Отменено',
+  'failed': 'Ошибка',
+  'forgetTask': 'Убрать из списка',
   'serverList': 'Список серверов',
   'addServer': 'Добавить сервер',
   'serverName': 'Имя сервера',

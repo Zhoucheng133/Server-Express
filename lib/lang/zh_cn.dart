@@ -1,4 +1,13 @@
 const Map<String, String> zhCN = {
+  'transfers': '传输',
+  'emptyTransfers': '暂无传输任务',
+  'scanning': '正在扫描',
+  'running': '传输中',
+  'cancelling': '正在取消',
+  'completed': '已完成',
+  'cancelled': '已取消',
+  'failed': '失败',
+  'forgetTask': '移除记录',
   'serverList': '服务器列表',
   'addServer': '添加服务器',
   'serverName': '服务器名称',

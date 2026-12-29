@@ -1,4 +1,13 @@
 const Map<String, String> deDE = {
+  'transfers': 'Transfers',
+  'emptyTransfers': 'Keine Transfers',
+  'scanning': 'Prüfen',
+  'running': 'Übertragung',
+  'cancelling': 'Abbruch',
+  'completed': 'Abgeschlossen',
+  'cancelled': 'Abgebrochen',
+  'failed': 'Fehlgeschlagen',
+  'forgetTask': 'Eintrag entfernen',
   'serverList': 'Serverliste',
   'addServer': 'Server hinzufügen',
   'serverName': 'Servername',

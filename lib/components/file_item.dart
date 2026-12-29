@@ -1,13 +1,9 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:server_express/components/file_type_icon.dart';
-import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/components/file_info.dart';
-import 'package:server_express/components/transfer_progress.dart';
 import 'package:server_express/getx/file_controller.dart';
-import 'package:server_express/getx/ssh_controller.dart';
 import 'package:path/path.dart' as p;
 
 class FileItem extends StatefulWidget {
@@ -209,13 +205,13 @@ class _FileItemState extends State<FileItem> {
         if(context.mounted) downloadHandler(context);
         break;
       case "rename":
-        if(context.mounted) fileController.renameFile(context, p.join(fileController.path.value, widget.file.name));
+        if(context.mounted) fileController.renameFile(context, p.posix.join(fileController.path.value, widget.file.name));
         break;
       case "delete":
-        if(context.mounted) fileController.deleteFile(context, p.join(fileController.path.value, widget.file.name));
+        if(context.mounted) fileController.deleteFile(context, p.posix.join(fileController.path.value, widget.file.name));
         break;
       case "copyPath":
-        Clipboard.setData(ClipboardData(text: p.join(fileController.path.value, widget.file.name)));
+        Clipboard.setData(ClipboardData(text: p.posix.join(fileController.path.value, widget.file.name)));
         break;
       case "copyDirPath":
         Clipboard.setData(ClipboardData(text: fileController.path.value));
@@ -232,59 +228,14 @@ class _FileItemState extends State<FileItem> {
     }
   }
 
-  void downloadHandler(BuildContext context) async {
-    String? selectedDirectory = await FilePicker.getDirectoryPath();
-    if (selectedDirectory != null && context.mounted) {
-
-      bool cancelled=false;
-      final navigator = Navigator.of(context);
-
-      showDialog(
-        context: context, 
-        barrierDismissible: false, 
-        builder: (context)=>AlertDialog(
-          title: Text("downloading".tr),
-          content: SizedBox(
-            width: 300,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TransferProgressView(fallbackFileName: widget.file.name),
-              ]
-            ),
-          ),
-          actions: [
-            TextButton(
-              child: Text("cancel".tr),
-              onPressed: (){
-                cancelled=true;
-                Get.find<SshController>().cancelTransfer();
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        )
-      );
-      final message=await fileController.downloadFile(context, p.join(fileController.path.value, widget.file.name), selectedDirectory);
-      if(!cancelled){
-        if(message.contains("OK")){
-          navigator.pop();
-        }else{
-          navigator.pop();
-          if(context.mounted){
-            showGeneralOk(context, "cantDownload".tr, message);
-          }
-        }
-      }
-    }
-  }
+  void downloadHandler(BuildContext context)=>fileController.downloadNames(context,[widget.file.name]);
 
   Future<void> openHandler(BuildContext context) async {
     if(fileController.selectMode.value){
       fileController.files[widget.index].selcted=!fileController.files[widget.index].selcted;
       fileController.files.refresh();
     }else if(widget.file.isDir){
-      fileController.path.value=p.join(fileController.path.value, widget.file.name);
+      fileController.path.value=p.posix.join(fileController.path.value, widget.file.name);
       fileController.getFiles(context);
     }else{
       downloadHandler(context);

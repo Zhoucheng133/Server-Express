@@ -4,9 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:server_express/components/file_type_icon.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/components/file_info.dart';
-import 'package:server_express/components/transfer_progress.dart';
 import 'package:server_express/getx/file_controller.dart';
-import 'package:server_express/getx/ssh_controller.dart';
 
 class FileItemM extends StatefulWidget {
 
@@ -40,56 +38,14 @@ class _FileItemMState extends State<FileItemM> {
     return "$result ${units[unitIndex]}";
   }
 
-  void downloadHandler(BuildContext context) async {
-
-    final navigator = Navigator.of(context);
-    bool cancelled=false;
-
-    showDialog(
-      context: context, 
-      barrierDismissible: false, 
-      builder: (context)=>AlertDialog(
-        title: Text("downloading".tr),
-        content: SizedBox(
-          width: 300,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TransferProgressView(fallbackFileName: widget.file.name),
-            ]
-          ),
-        ),
-        actions: [
-          TextButton(
-            child: Text("cancel".tr),
-            onPressed: (){
-              cancelled=true;
-              Get.find<SshController>().cancelTransfer();
-              Navigator.pop(context);
-            },
-          ),
-        ],
-      )
-    );
-    final message=await fileController.downloadFile(context, p.join(fileController.path.value, widget.file.name), fileController.downloadDir.value);
-    if(!cancelled){
-      if(message.contains("OK")){
-        navigator.pop();
-      }else{
-        navigator.pop();
-        if(context.mounted){
-          showGeneralOk(context, "cantDownload".tr, message);
-        }
-      }
-    }
-  }
+  void downloadHandler(BuildContext context)=>fileController.downloadNames(context,[widget.file.name]);
 
   Future<void> openHandler(BuildContext context) async {
     if(fileController.selectMode.value){
       fileController.files[widget.index].selcted=!fileController.files[widget.index].selcted;
       fileController.files.refresh();
     }else if(widget.file.isDir){
-      fileController.path.value=p.join(fileController.path.value, widget.file.name);
+      fileController.path.value=p.posix.join(fileController.path.value, widget.file.name);
       fileController.getFiles(context);
     }else{
       final confirm=await showGeneralConfirm(context, "download".tr, "${"download".tr}: ${widget.file.name}", okText: "download".tr);
@@ -137,7 +93,7 @@ class _FileItemMState extends State<FileItemM> {
             title: Text("delete".tr),
             onTap: (){
               Navigator.pop(context);
-              fileController.deleteFile(context, p.join(fileController.path.value, widget.file.name));
+              fileController.deleteFile(context, p.posix.join(fileController.path.value, widget.file.name));
             },
           ),
           ListTile(
@@ -145,7 +101,7 @@ class _FileItemMState extends State<FileItemM> {
             title: Text("rename".tr),
             onTap: (){
               Navigator.pop(context);
-              fileController.renameFile(context, p.join(fileController.path.value, widget.file.name));
+              fileController.renameFile(context, p.posix.join(fileController.path.value, widget.file.name));
             },
           ),
           ListTile(

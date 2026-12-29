@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:server_express/components/dialogs/general.dart';
 import 'package:server_express/components/header/header_button_item.dart';
-import 'package:server_express/components/transfer_progress.dart';
+import 'package:server_express/components/transfer_button.dart';
 import 'package:server_express/getx/file_controller.dart';
 import 'package:server_express/getx/server_controller.dart';
 import 'package:server_express/getx/ssh_controller.dart';
-import 'package:path/path.dart' as p;
 
 class FileButtons extends StatefulWidget {
   const FileButtons({super.key});
@@ -23,8 +22,6 @@ class _FileButtonsState extends State<FileButtons> {
   final FileController fileController=Get.find();
 
   // 上传相关
-  RxString progressFileName=RxString("");
-
   void disconnectServer(BuildContext context) async {
     bool ok=await showGeneralConfirm(context, "disconnect".tr, "disconnectContent".tr);
     if(ok){
@@ -40,129 +37,13 @@ class _FileButtonsState extends State<FileButtons> {
     await fileController.getFiles(context);
   }
 
-  bool matchName(List<String> names){
-    List listNames = fileController.files.map((file) => file.name).toList();
-    return names.any((name) => listNames.contains(name));
-  }
-
   Future<void> uploadFile(BuildContext context) async {
-    List<PlatformFile> files = await FilePicker.pickFiles();
-    if (files.isNotEmpty) {
-      List paths = files.map((item)=>item.path!).toList();
-
-      List<String> fileNames=files.map((item)=>item.name).toList();
-      
-      if(matchName(fileNames) && context.mounted){
-        showGeneralOk(context, "uploadFail".tr, "fileNameRepeat".tr);
-        return;
-      }
-      
-      bool cancelled=false;
-      if(context.mounted){
-        showDialog(
-          context: context, 
-          barrierDismissible: false, 
-          builder: (context)=>AlertDialog(
-            title: Text("uploading".tr),
-            content: SizedBox(
-              width: 300,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Obx(
-                    () => TransferProgressView(
-                      fallbackFileName: progressFileName.value,
-                    ),
-                  ),
-                ]
-              ),
-            ),
-            actions: [
-              TextButton(
-                child: Text("cancel".tr),
-                onPressed: (){
-                  cancelled=true;
-                  sshController.cancelTransfer();
-                  Navigator.pop(context);
-                },
-              ),
-            ],
-          ),
-        );
-      }
-
-      for(String path in paths){
-        if(cancelled) break;
-        progressFileName.value=p.basename(path);
-        String msg=await sshController.sftpUpload(p.join(fileController.path.value, p.basename(path)), path);
-        if(msg.contains("OK") || cancelled){
-          if(context.mounted) await fileController.getFiles(context);
-        }else{
-          if(context.mounted) Navigator.pop(context);
-          if(context.mounted) showGeneralOk(context, "uploadFail".tr, msg);
-          return;
-        }
-      }
-
-      if(context.mounted && !cancelled) Navigator.pop(context);
-      progressFileName.value = "";
-    }
+    final files=await FilePicker.pickFiles();
+    if(context.mounted)await fileController.uploadPaths(context,files.map((f)=>f.path).whereType<String>().toList());
   }
-
-  void uploadDir(BuildContext context) async {
-    String? selectedDirectory = await FilePicker.getDirectoryPath();
-    if (selectedDirectory != null) {
-      
-      if(matchName([p.basename(selectedDirectory)]) && context.mounted){
-        showGeneralOk(context, "uploadFail".tr, "fileNameRepeat".tr);
-        return;
-      }
-
-      bool cancelled=false;
-      if(context.mounted){
-        showDialog(
-          context: context, 
-          barrierDismissible: false, 
-          builder: (context)=>AlertDialog(
-            title: Text("uploading".tr),
-            content: SizedBox(
-              width: 300,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Obx(
-                    () => TransferProgressView(
-                      fallbackFileName: progressFileName.value,
-                    ),
-                  ),
-                ]
-              ),
-            ),
-            actions: [
-              TextButton(
-                child: Text("cancel".tr),
-                onPressed: (){
-                  cancelled=true;
-                  sshController.cancelTransfer();
-                  Navigator.pop(context);
-                },
-              ),
-            ],
-          )
-        );
-      }
-      progressFileName.value=p.basename(selectedDirectory);
-      String msg=await sshController.sftpUpload(p.join(fileController.path.value, p.basename(selectedDirectory)), selectedDirectory);
-      if(context.mounted){
-        if(msg.contains("OK") || cancelled){
-          await fileController.getFiles(context);
-        }else{
-          showGeneralOk(context, "uploadFail".tr, msg);
-        }
-        if(context.mounted && !cancelled) Navigator.pop(context);
-      }
-      progressFileName.value = "";
-    }
+  Future<void> uploadDir(BuildContext context) async {
+    final dir=await FilePicker.getDirectoryPath();
+    if(context.mounted && dir!=null)await fileController.uploadPaths(context,[dir]);
   }
 
   Future<void> upload(BuildContext context) async {
@@ -296,6 +177,7 @@ class _FileButtonsState extends State<FileButtons> {
         mainAxisSize: MainAxisSize.min,
         children: selecting
             ? [
+                const TransferButton(desktop:true),
                 HeaderButtonItem(
                   func: () => selectAll(context),
                   icon: Icons.check_box_rounded,
@@ -356,6 +238,7 @@ class _FileButtonsState extends State<FileButtons> {
                 ),
               ]
             : [
+                const TransferButton(desktop:true),
                 if (fileController.clipboardAction.value == ClipBoardAction.none)
                   HeaderButtonItem(
                     primary: true,

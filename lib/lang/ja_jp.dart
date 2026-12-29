@@ -1,4 +1,13 @@
 const Map<String, String> jaJP = {
+  'transfers': '転送',
+  'emptyTransfers': '転送はありません',
+  'scanning': 'スキャン中',
+  'running': '転送中',
+  'cancelling': 'キャンセル中',
+  'completed': '完了',
+  'cancelled': 'キャンセル済み',
+  'failed': '失敗',
+  'forgetTask': '履歴を削除',
   'serverList': 'サーバーリスト',
   'addServer': 'サーバーを追加',
   'serverName': 'サーバー名',

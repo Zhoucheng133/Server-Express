@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,17 +12,22 @@ import 'package:server_express/getx/general_controller.dart';
 import 'package:server_express/getx/ssh_controller.dart';
 import 'package:path/path.dart' as p;
 
-class FileClass{
+class FileClass {
   String name;
   bool isDir;
   int? size;
   bool selcted;
-  FileClass({required this.name, required this.isDir, required this.size, this.selcted=false});
+  FileClass({
+    required this.name,
+    required this.isDir,
+    required this.size,
+    this.selcted = false,
+  });
 
   factory FileClass.fromJson(Map<String, dynamic> json) {
     return FileClass(
       name: json['name'],
-      isDir: json['type']=='dir',
+      isDir: json['type'] == 'dir',
       size: json['size'],
     );
   }
@@ -34,49 +40,66 @@ class FileClass{
   };
 }
 
-enum ClipBoardAction{
-  none,
-  copy,
-  move
-}
+enum ClipBoardAction { none, copy, move }
 
 class FileController extends GetxController {
-  RxString path="/".obs;
-  RxList<FileClass> files=<FileClass>[].obs;
-  RxBool selectMode=false.obs;
+  RxString path = "/".obs;
+  RxList<FileClass> files = <FileClass>[].obs;
+  RxBool selectMode = false.obs;
 
-  Rx<ClipBoardAction> clipboardAction=Rx(ClipBoardAction.none);
+  Rx<ClipBoardAction> clipboardAction = Rx(ClipBoardAction.none);
   String? clipboardSourcePath;
   List<FileClass> clipboardFiles = [];
 
   // 移动端
-  RxString downloadDir="".obs;
-  RxList<FileClass> localFiles=<FileClass>[].obs;
+  RxString downloadDir = "".obs;
+  RxList<FileClass> localFiles = <FileClass>[].obs;
 
-  Future<void> getFiles(BuildContext context) async {
-    final SshController sshController=Get.find();
+  Future<void> getFiles(BuildContext context) => _loadFiles(context);
+  int _revision = 0;
+  Future<void> _loadFiles(BuildContext? context) async {
+    final revision = ++_revision;
+    final SshController sshController = Get.find();
     final requestedPath = path.value;
-    final String msg=await sshController.sftpList(requestedPath);
+    final String msg = await sshController.sftpList(requestedPath);
+    if (revision != _revision || requestedPath != path.value) return;
+    final selected = {
+      for (final file in files)
+        if (context == null && file.selcted) file.name,
+    };
     try {
-      final List<dynamic> list=jsonDecode(msg);
-      files.value=list.map((item)=>FileClass.fromJson(item)).toList();
-      files.sort((a, b){
+      final List<dynamic> list = jsonDecode(msg);
+      files.value = list
+          .map(
+            (item) =>
+                FileClass.fromJson(item)
+                  ..selcted = selected.contains(item["name"]),
+          )
+          .toList();
+      files.sort((a, b) {
         if (a.isDir && !b.isDir) {
           return -1;
         }
         if (!a.isDir && b.isDir) {
           return 1;
         }
-        final String nameA = PinyinHelper.getPinyinE(a.name, separator: '').toLowerCase();
-        final String nameB = PinyinHelper.getPinyinE(b.name, separator: '').toLowerCase();
+        final String nameA = PinyinHelper.getPinyinE(
+          a.name,
+          separator: '',
+        ).toLowerCase();
+        final String nameB = PinyinHelper.getPinyinE(
+          b.name,
+          separator: '',
+        ).toLowerCase();
         return nameA.compareTo(nameB);
       });
     } catch (_) {
-      path.value="/";
-      if(context.mounted){
-        if(msg.startsWith("ERR:") || !msg.startsWith("[")){
+      if (context == null) return;
+      path.value = "/";
+      if (context.mounted) {
+        if (msg.startsWith("ERR:") || !msg.startsWith("[")) {
           showGeneralOk(context, "error".tr, msg);
-        }else{
+        } else {
           showGeneralOk(context, "noPath".tr, msg);
         }
         if (requestedPath != "/") await getFiles(context);
@@ -85,49 +108,54 @@ class FileController extends GetxController {
   }
 
   Future<void> getLocalFiles(String path) async {
-    final directory=Directory(path);
-    if(!await directory.exists()) return;
-    List<FileClass> list=[];
+    final sameFolder = _localPath == path;
+    _localPath = path;
+    final directory = Directory(path);
+    if (!await directory.exists()) return;
+    List<FileClass> list = [];
     await for (final entity in directory.list()) {
-      if(entity is File){
-        list.add(FileClass(name: p.basename(entity.path), isDir: false, size: entity.lengthSync()));
-      }else if(entity is Directory){
-        list.add(FileClass(name: p.basename(entity.path), isDir: true, size: null));
+      if (entity is File) {
+        list.add(
+          FileClass(
+            name: p.basename(entity.path),
+            isDir: false,
+            size: entity.lengthSync(),
+          ),
+        );
+      } else if (entity is Directory) {
+        list.add(
+          FileClass(name: p.basename(entity.path), isDir: true, size: null),
+        );
       }
     }
-    list.sort((a, b){
+    list.sort((a, b) {
       if (a.isDir && !b.isDir) {
         return -1;
       }
       if (!a.isDir && b.isDir) {
         return 1;
       }
-      final String nameA = PinyinHelper.getPinyinE(a.name, separator: '').toLowerCase();
-      final String nameB = PinyinHelper.getPinyinE(b.name, separator: '').toLowerCase();
+      final String nameA = PinyinHelper.getPinyinE(
+        a.name,
+        separator: '',
+      ).toLowerCase();
+      final String nameB = PinyinHelper.getPinyinE(
+        b.name,
+        separator: '',
+      ).toLowerCase();
       return nameA.compareTo(nameB);
     });
-    localFiles.value=list;
-  }
-
-  bool checkDownload(List<String> fileNames, String local){
-    final directory=Directory(local);
-    for (var entity in directory.listSync()) {
-      if (entity is File) {
-        final name = p.basename(entity.path);
-        if (fileNames.contains(name)) {
-          return false;
-        }
+    if (_localPath != path) return;
+    if (sameFolder) {
+      final selected = {
+        for (final file in localFiles)
+          if (file.selcted) file.name,
+      };
+      for (final file in list) {
+        file.selcted = selected.contains(file.name);
       }
     }
-    return true;
-  }
-
-  Future<String> downloadFile(BuildContext context, String path, String local) async {
-    if(!checkDownload([p.basename(path)], local)){
-      return "ERR: ${p.basename(path)} ${'alreadyExists'.tr}";
-    }
-
-    return await Get.find<SshController>().sftpDownload(path, local);
+    localFiles.value = list;
   }
 
   Future<void> deleteFile(BuildContext context, String path) {
@@ -135,26 +163,27 @@ class FileController extends GetxController {
   }
 
   Future<void> renameFile(BuildContext context, String path) async {
-    final controller=TextEditingController(text: p.basename(path));
+    final controller = TextEditingController(text: p.basename(path));
     showDialog(
-      context: context, 
-      builder: (context)=>AlertDialog(
-        title: Text("rename".tr,),
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text("rename".tr),
         content: StatefulBuilder(
-          builder: (context, setState)=>TextField(
-            decoration: InputDecoration(
-              labelText: "newName".tr,
-            ),
+          builder: (context, setState) => TextField(
+            decoration: InputDecoration(labelText: "newName".tr),
             controller: controller,
             onSubmitted: (val) async {
-              if(controller.text.isEmpty){
+              if (controller.text.isEmpty) {
                 showGeneralOk(context, "renameFail".tr, "renameEmpty".tr);
                 return;
               }
-              String message=await Get.find<SshController>().sftpRename(path, controller.text);
-              if(context.mounted && !message.contains("OK")){
+              String message = await Get.find<SshController>().sftpRename(
+                path,
+                controller.text,
+              );
+              if (context.mounted && !message.contains("OK")) {
                 showGeneralOk(context, "renameFail".tr, message);
-              }else if(context.mounted){
+              } else if (context.mounted) {
                 Navigator.pop(context);
                 getFiles(context);
               }
@@ -163,27 +192,30 @@ class FileController extends GetxController {
         ),
         actions: [
           TextButton(
-            onPressed: ()=>Navigator.pop(context),
+            onPressed: () => Navigator.pop(context),
             child: Text("cancel".tr),
           ),
           ElevatedButton(
             onPressed: () async {
-              if(controller.text.isEmpty){
+              if (controller.text.isEmpty) {
                 showGeneralOk(context, "renameFail".tr, "renameEmpty".tr);
                 return;
               }
-              String message=await Get.find<SshController>().sftpRename(path, controller.text);
-              if(!message.contains("OK")){
+              String message = await Get.find<SshController>().sftpRename(
+                path,
+                controller.text,
+              );
+              if (!message.contains("OK")) {
                 showGeneralOk(Get.context!, "renameFail".tr, message);
-              }else{
+              } else {
                 Navigator.pop(Get.context!);
                 getFiles(Get.context!);
               }
-            }, 
-            child: Text('rename'.tr)
-          )
+            },
+            child: Text('rename'.tr),
+          ),
         ],
-      )
+      ),
     );
   }
 
@@ -260,99 +292,192 @@ class FileController extends GetxController {
     }
   }
 
-  RxString nowDownloadFile=RxString("");
-  RxInt downloadCount=RxInt(0);
-  RxInt downloadIndex=RxInt(0);
-  bool _downloadCancelled=false;
-
-  void toggleSelectMode(){
-    selectMode.value=!selectMode.value;
+  void toggleSelectMode() {
+    selectMode.value = !selectMode.value;
     for (var file in files) {
-      file.selcted=false;
-    } 
+      file.selcted = false;
+    }
     for (var file in localFiles) {
-      file.selcted=false;
+      file.selcted = false;
     }
     files.refresh();
   }
 
-  void downloadSelected(BuildContext context) async {
+  final tasks = <TransferTask>[].obs;
+  final taskError = ''.obs;
+  Timer? _timer;
+  final _pending = <String>{};
+  String? _localPath;
+  SshController get _ssh => Get.find<SshController>();
 
-    downloadCount.value=files.where((element) => element.selcted).length;
-    if(downloadCount.value==0){
+  void refreshTasks() {
+    _timer?.cancel();
+    if (isClosed) return;
+    try {
+      final list = _ssh.listTasks();
+      tasks.value = list.reversed.toList();
+      taskError.value = '';
+      final finished = list
+          .where((t) => !t.active && _pending.remove(t.id))
+          .toList();
+      if (finished.any(
+        (t) =>
+            t.direction == 'upload' && p.posix.dirname(t.remote) == path.value,
+      )) {
+        _loadFiles(null);
+      }
+      final dir = _localPath;
+      if (dir != null &&
+          finished.any(
+            (t) => t.direction == 'download' && p.dirname(t.local) == dir,
+          )) {
+        getLocalFiles(dir).catchError((Object error) {
+          debugPrint('Refreshing downloads failed: $error');
+        });
+      }
+      if (!list.any((t) => t.active)) return;
+    } catch (e) {
+      taskError.value = e.toString();
+      if (_pending.isEmpty) return;
+    }
+    _timer = Timer(
+      Duration(milliseconds: taskError.isEmpty ? 350 : 2000),
+      refreshTasks,
+    );
+  }
+
+  void updateTask(TransferTask task) {
+    try {
+      if (task.active) {
+        _ssh.cancelTask(task.id);
+      } else {
+        _ssh.forgetTask(task.id);
+      }
+      refreshTasks();
+    } catch (e) {
+      taskError.value = e.toString();
+    }
+  }
+
+  @override
+  void onClose() {
+    _timer?.cancel();
+    super.onClose();
+  }
+
+  Future<void> uploadPaths(BuildContext context, List<String> paths) =>
+      _submit(context, [
+        for (final local in paths)
+          {
+            'direction': 'upload',
+            'local': local,
+            'remote': p.posix.join(
+              p.posix.normalize(path.value),
+              p.basename(local),
+            ),
+          },
+      ]);
+
+  void downloadSelected(BuildContext context) => downloadNames(context, [
+    for (final file in files)
+      if (file.selcted) file.name,
+  ]);
+
+  Future<void> downloadNames(BuildContext context, List<String> names) async {
+    if (names.isEmpty) {
       showGeneralOk(context, "noSelect".tr, "noSelectContent".tr);
       return;
     }
+    final source = p.posix.normalize(path.value);
+    final dir = isDesktop()
+        ? await FilePicker.getDirectoryPath()
+        : downloadDir.value;
+    if (dir == null || !context.mounted) return;
+    if (dir.isEmpty ||
+        names.any(
+          (name) =>
+              name != p.basename(name) ||
+              name == '.' ||
+              name == '..' ||
+              p.isAbsolute(name),
+        )) {
+      showGeneralOk(context, 'cantDownload'.tr, 'noPath'.tr);
+      return;
+    }
+    await _submit(context, [
+      for (final name in names)
+        {
+          'direction': 'download',
+          'local': p.join(dir, name),
+          'remote': p.posix.join(source, name),
+        },
+    ]);
+  }
 
-    String? selectedDirectory = isDesktop() ? await FilePicker.getDirectoryPath() : downloadDir.value;
-    if (selectedDirectory != null && context.mounted) {
-
-      final List<String> selectedFiles = files.where((element) => element.selcted).toList().map((item)=>item.name).toList();
-      if(!checkDownload(selectedFiles, selectedDirectory)){
-        showGeneralOk(context, "cantDownload".tr, 'alreadyExists'.tr);
-        return;
+  Future<void> _submit(
+    BuildContext context,
+    List<Map<String, String>> requests,
+  ) async {
+    if (requests.isEmpty) return;
+    try {
+      if (_ssh.parallelTransfers) {
+        _pending.addAll(_ssh.startTasks(requests));
+        refreshTasks();
+      } else {
+        await _legacyBatch(context, requests);
       }
+      if (selectMode.value) toggleSelectMode();
+    } catch (e) {
+      if (context.mounted) showGeneralOk(context, 'error'.tr, e.toString());
+    }
+  }
 
-      _downloadCancelled=false;
-      showDialog(
-        context: context, 
-        barrierDismissible: false, 
-        builder: (context)=>AlertDialog(
-          title: Text("downloading".tr),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Obx(()=>Text("${downloadIndex.value} / ${downloadCount.value}")),
-              Obx(
-                () => TransferProgressView(
-                  fallbackFileName: nowDownloadFile.value,
-                ),
-              ),
-            ]
+  Future<void> _legacyBatch(
+    BuildContext context,
+    List<Map<String, String>> requests,
+  ) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final dialog = DialogRoute<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          title: Text(
+            (requests.first['direction'] == 'upload'
+                    ? 'uploading'
+                    : 'downloading')
+                .tr,
           ),
-          actions: [
-            TextButton(
-              child: Text("cancel".tr),
-              onPressed: (){
-                _downloadCancelled=true;
-                Get.find<SshController>().cancelTransfer();
-                Navigator.pop(context);
-              },
-            ),
-          ],
-        )
-      );
-      String message="";
-      for (var file in files) {
-        if(_downloadCancelled) break;
-        if(file.selcted){
-          nowDownloadFile.value=file.name;
-          message=await downloadFile(context, p.join(path.value, file.name), selectedDirectory);
-          if(!message.contains("OK")){
-            break;
-          }
-          downloadIndex.value++;
+          content: const LinearProgressIndicator(),
+        ),
+      ),
+    );
+    navigator.push(dialog);
+    try {
+      for (final item in requests) {
+        final local = item['local']!, remote = item['remote']!;
+        final upload = item['direction'] == 'upload';
+        if (upload
+            ? files.any((f) => f.name == p.posix.basename(remote))
+            : FileSystemEntity.typeSync(local) !=
+                  FileSystemEntityType.notFound) {
+          throw StateError('alreadyExists'.tr);
         }
+        final result = upload
+            ? await _ssh.sftpUpload(remote, local)
+            : await _ssh.sftpDownload(remote, p.dirname(local));
+        if (result != 'OK') throw StateError(result);
+        if (upload) await _loadFiles(null);
       }
-      if(context.mounted){
-        if(!_downloadCancelled && message.contains("OK")){
-          Navigator.pop(context);
-        }else if(!_downloadCancelled){
-          Navigator.pop(context);
-          showGeneralOk(context, "cantDownload".tr, message);
-        }
-      }
-
-      selectMode.value=false;
-      nowDownloadFile.value="";
-      downloadCount.value=0;
-      downloadIndex.value=0;
+    } finally {
+      if (dialog.isActive) navigator.removeRoute(dialog);
     }
   }
 
   void prepareCopy(BuildContext context, List<FileClass> selectedFiles) {
     if (selectedFiles.isEmpty) return;
-    clipboardAction.value=ClipBoardAction.copy;
+    clipboardAction.value = ClipBoardAction.copy;
     clipboardSourcePath = path.value;
     clipboardFiles = selectedFiles;
     selectMode.value = false;
@@ -360,37 +485,41 @@ class FileController extends GetxController {
 
   void prepareMove(BuildContext context, List<FileClass> selectedFiles) {
     if (selectedFiles.isEmpty) return;
-    clipboardAction.value=ClipBoardAction.move;
+    clipboardAction.value = ClipBoardAction.move;
     clipboardSourcePath = path.value;
     clipboardFiles = selectedFiles;
     selectMode.value = false;
   }
 
   void prepareCopySingle(BuildContext context, FileClass file) {
-    clipboardAction.value=ClipBoardAction.copy;
+    clipboardAction.value = ClipBoardAction.copy;
     clipboardSourcePath = path.value;
     clipboardFiles = [file];
   }
 
   void prepareMoveSingle(BuildContext context, FileClass file) {
-    clipboardAction.value=ClipBoardAction.move;
+    clipboardAction.value = ClipBoardAction.move;
     clipboardSourcePath = path.value;
     clipboardFiles = [file];
   }
 
-  void cancelCopyMove(){
-    clipboardAction.value=ClipBoardAction.none;
+  void cancelCopyMove() {
+    clipboardAction.value = ClipBoardAction.none;
     clipboardFiles = [];
   }
 
   Future<void> pasteFiles(BuildContext context) async {
-    if (clipboardAction.value == ClipBoardAction.none || clipboardFiles.isEmpty || clipboardSourcePath == null) {
+    if (clipboardAction.value == ClipBoardAction.none ||
+        clipboardFiles.isEmpty ||
+        clipboardSourcePath == null) {
       return;
     }
     final sshController = Get.find<SshController>();
-    final filesJson = jsonEncode(clipboardFiles.map((item)=>item.name).toList());
+    final filesJson = jsonEncode(
+      clipboardFiles.map((item) => item.name).toList(),
+    );
     final isCopy = clipboardAction.value == ClipBoardAction.copy;
-    
+
     bool cancelled = false;
     RxString progressFileName = RxString(clipboardFiles.first.name);
 
@@ -429,9 +558,17 @@ class FileController extends GetxController {
 
     String msg = "";
     if (isCopy) {
-      msg = await sshController.sftpCopy(clipboardSourcePath!, path.value, filesJson);
+      msg = await sshController.sftpCopy(
+        clipboardSourcePath!,
+        path.value,
+        filesJson,
+      );
     } else {
-      msg = await sshController.sftpMove(clipboardSourcePath!, path.value, filesJson);
+      msg = await sshController.sftpMove(
+        clipboardSourcePath!,
+        path.value,
+        filesJson,
+      );
     }
 
     if (context.mounted && !cancelled) {
