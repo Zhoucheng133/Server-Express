@@ -68,8 +68,8 @@ jobs:
         run: |
           flutter build macos --release
           app="build/macos/Build/Products/Release/Server Express.app"
-          lipo -verify_arch arm64 "$app/Contents/MacOS/Server Express"
-          lipo -verify_arch arm64 "$app/Contents/Frameworks/core.dylib"
+          lipo "$app/Contents/MacOS/Server Express" -verify_arch arm64
+          lipo "$app/Contents/Frameworks/core.dylib" -verify_arch arm64
           ditto -c -k --keepParent "$app" macOS_ARM64.zip
 
       - name: Package Android
