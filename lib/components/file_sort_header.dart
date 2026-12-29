@@ -16,15 +16,21 @@ class FileSortHeader extends StatelessWidget {
     final colors = theme.colorScheme;
     return Obx(() {
       final (current, ascending) = order.current.value;
+      final inset = compact ? 6.0 : 16.0;
       Widget button(FileColumn column) {
         final active = current == column;
         final color = active ? colors.primary : colors.onSurfaceVariant;
         final title = column.name.tr;
         return InkWell(
+          splashColor: colors.primary.withValues(alpha: .16),
+          hoverColor: colors.primary.withValues(alpha: .08),
+          highlightColor: colors.primary.withValues(alpha: .18),
+          focusColor: colors.primary.withValues(alpha: .12),
           mouseCursor: SystemMouseCursors.basic,
           onTap: () => order.toggle(column, files),
-          child: SizedBox(
-            height: 44,
+          child: Container(
+            height: 46,
+            padding: EdgeInsets.symmetric(horizontal: inset),
             child: Row(
               mainAxisAlignment: compact
                   ? MainAxisAlignment.center
@@ -61,20 +67,22 @@ class FileSortHeader extends StatelessWidget {
 
       return Material(
         color: colors.primary.withValues(alpha: .055),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 16),
-          child: Row(
-            children: [
-              Expanded(child: button(FileColumn.name)),
-              if (compact) ...[
-                Expanded(child: button(FileColumn.modified)),
-                Expanded(child: button(FileColumn.size)),
-              ] else ...[
-                SizedBox(width: dateWidth, child: button(FileColumn.modified)),
-                SizedBox(width: sizeWidth, child: button(FileColumn.size)),
-              ],
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            Expanded(child: button(FileColumn.name)),
+            if (compact) ...[
+              Expanded(child: button(FileColumn.modified)),
+              Expanded(child: button(FileColumn.size)),
+            ] else ...[
+              SizedBox(width: dateWidth, child: button(FileColumn.modified)),
+              SizedBox(
+                width: sizeWidth + 2 * inset,
+                child: button(FileColumn.size),
+              ),
             ],
-          ),
+          ],
         ),
       );
     });
