@@ -47,3 +47,9 @@ app.*.map.json
 test
 
 devtools_options.yaml
+
+# Native shared libraries
+*.so
+*.so.*
+*.dylib
+*.dll
