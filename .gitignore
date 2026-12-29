@@ -53,3 +53,4 @@ devtools_options.yaml
 *.so.*
 *.dylib
 *.dll
+ios/core.xcframework
