@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 import 'package:server_express/getx/file_controller.dart';
+import 'package:server_express/getx/general_controller.dart' show isDesktop;
 import 'package:server_express/getx/ssh_controller.dart';
 import 'header/header_button_item.dart';
 
@@ -133,6 +134,7 @@ class _TaskTileState extends State<_TaskTile> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final upload = task.direction == 'upload';
+    final canExpand = !upload || isDesktop();
     final accent = upload ? colors.primary : colors.secondary;
     final status = switch (task.state) {
       'failed' => colors.error,
@@ -161,7 +163,9 @@ class _TaskTileState extends State<_TaskTile> {
             contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
             minLeadingWidth: 0,
             horizontalTitleGap: 8,
-            onTap: () => setState(() => expanded = !expanded),
+            onTap: canExpand
+                ? () => setState(() => expanded = !expanded)
+                : null,
             title: Row(
               children: [
                 Container(
@@ -190,15 +194,16 @@ class _TaskTileState extends State<_TaskTile> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                AnimatedRotation(
-                  turns: expanded ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 160),
-                  child: Icon(
-                    Icons.expand_more_rounded,
-                    size: 19,
-                    color: colors.onSurfaceVariant,
+                if (canExpand)
+                  AnimatedRotation(
+                    turns: expanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 160),
+                    child: Icon(
+                      Icons.expand_more_rounded,
+                      size: 19,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
-                ),
               ],
             ),
             subtitle: Column(
@@ -234,6 +239,8 @@ class _TaskTileState extends State<_TaskTile> {
                     Text(progress.transferredLabel, style: small),
                   ],
                 ),
+                if (!canExpand && task.error != null)
+                  Text(task.error!, style: small.copyWith(color: colors.error)),
               ],
             ),
             trailing: IconButton(
