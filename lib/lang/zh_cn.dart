@@ -105,6 +105,7 @@ const Map<String, String> zhCN = {
 
   'fileInfo': '文件信息',
   'dirInfo': '目录信息',
+  'modified': '修改时间',
   'size': '大小',
   'path': '路径',
   'type': '类型',

@@ -232,7 +232,7 @@ class _DownloadItemMState extends State<DownloadItemM> {
         widget.file.name,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: widget.file.isDir ? null : Text(formatSize(widget.file.size!)),
+      subtitle: Text([widget.file.modifiedLabel,if(widget.file.size!=null)formatSize(widget.file.size!)].join('  ·  '),style:Theme.of(context).textTheme.bodySmall),
       onTap: widget.onTap,
       onLongPress: (){
         fileController.selectMode.value=true;

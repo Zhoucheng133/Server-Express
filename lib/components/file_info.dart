@@ -102,6 +102,7 @@ class _FileInfoState extends State<FileInfo> {
         InfoItem(label: "name".tr, value: widget.item.name),
         InfoItem(label: "path".tr, value: p.join(fileController.path.value, widget.item.name)),
         InfoItem(label: "type".tr, value: widget.item.isDir ? 'dir'.tr : 'file'.tr),
+        InfoItem(label: "modified".tr, value: widget.item.modifiedLabel),
         InfoItem(label: "size".tr, value: widget.item.isDir ? "/" : formatSize(widget.item.size!)),
       ],
     );

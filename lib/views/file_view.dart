@@ -1,3 +1,4 @@
+import 'package:server_express/components/file_sort_header.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -17,12 +18,8 @@ class FileView extends StatefulWidget {
 }
 
 class _FileViewState extends State<FileView> {
-
-  final FileController fileController=Get.find();
-  final ServerController serverController=Get.find();
-
-
-
+  final FileController fileController = Get.find();
+  final ServerController serverController = Get.find();
 
   @override
   void initState() {
@@ -33,8 +30,17 @@ class _FileViewState extends State<FileView> {
   }
 
   Future<void> dragUpload(BuildContext context, List<DropItem> files) async {
-    bool upload=await showGeneralConfirm(context, "upload".tr, "upload_content".tr);
-    if(upload && context.mounted)await fileController.uploadPaths(context,files.map((f)=>f.path).toList());
+    bool upload = await showGeneralConfirm(
+      context,
+      "upload".tr,
+      "upload_content".tr,
+    );
+    if (upload && context.mounted) {
+      await fileController.uploadPaths(
+        context,
+        files.map((f) => f.path).toList(),
+      );
+    }
   }
 
   @override
@@ -68,14 +74,35 @@ class _FileViewState extends State<FileView> {
                 color: Theme.of(context).colorScheme.surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: ListView.separated(
-                  separatorBuilder: (_, _) => const Divider(indent: 68),
-                  itemCount: fileController.files.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    return FileItem(file: fileController.files[index], index: index);
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compact = constraints.maxWidth < 540;
+                    return Column(
+                      children: [
+                        FileSortHeader(compact: compact),
+                        Expanded(
+                          child: Obx(
+                            () => ListView.separated(
+                              separatorBuilder: (_, _) =>
+                                  const Divider(indent: 68),
+                              itemCount: fileController.files.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                return FileItem(
+                                  file: fileController.files[index],
+                                  index: index,
+                                  compact: compact,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
                   },
                 ),
               ),

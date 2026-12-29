@@ -1,3 +1,4 @@
+import 'package:server_express/components/file_sort_header.dart';
 import 'package:server_express/components/transfer_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -102,6 +103,7 @@ class _FileViewMState extends State<FileViewM> {
                   fileController.getFiles(context);
                 },
               ),
+              const FileSortHeader(compact:true),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () => fileController.getFiles(context),

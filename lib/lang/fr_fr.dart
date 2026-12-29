@@ -105,6 +105,7 @@ const Map<String, String> frFR = {
 
   'fileInfo': 'Infos du fichier',
   'dirInfo': 'Infos du dossier',
+  'modified': 'Modifié',
   'size': 'Taille',
   'path': 'Chemin',
   'type': 'Type',

@@ -105,6 +105,7 @@ const Map<String, String> esES = {
 
   'fileInfo': 'Información del archivo',
   'dirInfo': 'Información de la carpeta',
+  'modified': 'Modificado',
   'size': 'Tamaño',
   'path': 'Ruta',
   'type': 'Tipo',

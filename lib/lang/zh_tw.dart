@@ -105,6 +105,7 @@ const Map<String, String> zhTW = {
 
   'fileInfo': '檔案資訊',
   'dirInfo': '目錄資訊',
+  'modified': '修改時間',
   'size': '大小',
   'path': '路徑',
   'type': '類型',

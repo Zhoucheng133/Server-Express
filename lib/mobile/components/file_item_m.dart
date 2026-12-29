@@ -158,7 +158,7 @@ class _FileItemMState extends State<FileItemM> {
         widget.file.name,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: widget.file.size != null ? Text(formatSize(widget.file.size!)) : null,
+      subtitle: Text([widget.file.modifiedLabel,if(widget.file.size!=null)formatSize(widget.file.size!)].join('  ·  '),style:Theme.of(context).textTheme.bodySmall),
       trailing: Transform.translate(
         offset: Offset(10, 0),
         child: IconButton(

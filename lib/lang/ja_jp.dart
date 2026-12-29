@@ -105,6 +105,7 @@ const Map<String, String> jaJP = {
 
   'fileInfo': 'ファイル情報',
   'dirInfo': 'フォルダ情報',
+  'modified': '更新日時',
   'size': 'サイズ',
   'path': 'パス',
   'type': '種類',

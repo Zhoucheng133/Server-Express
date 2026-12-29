@@ -105,6 +105,7 @@ const Map<String, String> deDE = {
 
   'fileInfo': 'Dateiinfo',
   'dirInfo': 'Ordnerinfo',
+  'modified': 'Geändert',
   'size': 'Größe',
   'path': 'Pfad',
   'type': 'Typ',

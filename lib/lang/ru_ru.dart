@@ -105,6 +105,7 @@ const Map<String, String> ruRU = {
 
   'fileInfo': 'Информация о файле',
   'dirInfo': 'Информация о папке',
+  'modified': 'Изменено',
   'size': 'Размер',
   'path': 'Путь',
   'type': 'Тип',

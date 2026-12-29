@@ -1,3 +1,4 @@
+import 'package:server_express/components/file_sort_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -10,8 +11,9 @@ class FileItem extends StatefulWidget {
 
   final FileClass file;
   final int index;
+  final bool compact;
 
-  const FileItem({super.key, required this.file, required this.index});
+  const FileItem({super.key, required this.file, required this.index,this.compact=false});
 
   @override
   State<FileItem> createState() => _FileItemState();
@@ -267,11 +269,14 @@ class _FileItemState extends State<FileItem> {
           ),
         ),
         title: Text(widget.file.name, overflow: TextOverflow.ellipsis),
-        trailing: Text(
-          widget.file.size != null ? formatSize(widget.file.size!) : "",
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        contentPadding:const EdgeInsets.symmetric(horizontal:16),
+        subtitle:widget.compact?Text(widget.file.modifiedLabel,style:Theme.of(context).textTheme.bodySmall):null,
+        trailing:DefaultTextStyle(
+          style:Theme.of(context).textTheme.bodySmall!.copyWith(color:Theme.of(context).colorScheme.onSurfaceVariant),
+          child:Row(mainAxisSize:MainAxisSize.min,children:[
+            if(!widget.compact)SizedBox(width:FileSortHeader.dateWidth,child:Text(widget.file.modifiedLabel)),
+            SizedBox(width:FileSortHeader.sizeWidth,child:Text(widget.file.size==null?'—':formatSize(widget.file.size!),textAlign:TextAlign.end)),
+          ]),
         ),
         onTap: () => openHandler(context),
       ),

@@ -105,6 +105,7 @@ const Map<String, String> ptPT = {
 
   'fileInfo': 'Informações do ficheiro',
   'dirInfo': 'Informações da pasta',
+  'modified': 'Modificado',
   'size': 'Tamanho',
   'path': 'Caminho',
   'type': 'Tipo',

@@ -105,6 +105,7 @@ const Map<String, String> enUS = {
 
   'fileInfo': 'File Info',
   'dirInfo': 'Folder Info',
+  'modified': 'Modified',
   'size': 'Size',
   'path': 'Path',
   'type': 'Type',

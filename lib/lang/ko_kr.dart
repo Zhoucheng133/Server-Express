@@ -105,6 +105,7 @@ const Map<String, String> koKR = {
 
   'fileInfo': '파일 정보',
   'dirInfo': '폴더 정보',
+  'modified': '수정일',
   'size': '크기',
   'path': '경로',
   'type': '유형',

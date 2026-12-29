@@ -16,11 +16,20 @@ class FileClass {
   String name;
   bool isDir;
   int? size;
+  final DateTime? modified;
+  String get modifiedLabel {
+    final date = modified?.toLocal();
+    if (date == null) return '—';
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${date.year}-${two(date.month)}-${two(date.day)} ${two(date.hour)}:${two(date.minute)}';
+  }
+
   bool selcted;
   FileClass({
     required this.name,
     required this.isDir,
     required this.size,
+    this.modified,
     this.selcted = false,
   });
 
@@ -29,6 +38,9 @@ class FileClass {
       name: json['name'],
       isDir: json['type'] == 'dir',
       size: json['size'],
+      modified: json['modified_ms'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(json['modified_ms'])
+          : null,
     );
   }
 
@@ -36,13 +48,53 @@ class FileClass {
     'name': name,
     'isDir': isDir,
     'size': size,
+    'modified_ms': modified?.millisecondsSinceEpoch,
     'selcted': selcted,
   };
 }
 
 enum ClipBoardAction { none, copy, move }
 
+enum FileColumn { name, modified, size }
+
+class FileOrder {
+  final current = (FileColumn.name, true).obs;
+
+  void toggle(FileColumn column, RxList<FileClass> files) {
+    final (previous, ascending) = current.value;
+    current.value = (column, previous != column || !ascending);
+    files.value = sorted(files.toList());
+  }
+
+  List<FileClass> sorted(List<FileClass> files) {
+    final (column, ascending) = current.value;
+    final keys = <String, String>{};
+    String key(String name) => keys.putIfAbsent(
+      name,
+      () => PinyinHelper.getPinyinE(name, separator: '').toLowerCase(),
+    );
+    int? number(FileClass file) => switch (column) {
+      FileColumn.modified => file.modified?.millisecondsSinceEpoch,
+      FileColumn.size => file.size,
+      FileColumn.name => null,
+    };
+    files.sort((a, b) {
+      if (a.isDir != b.isDir) return a.isDir ? -1 : 1;
+      final x = number(a), y = number(b);
+      if (x == null && y != null) return 1;
+      if (y == null && x != null) return -1;
+      var result = x?.compareTo(y!) ?? 0;
+      if (result == 0) result = key(a.name).compareTo(key(b.name));
+      if (result == 0) result = a.name.compareTo(b.name);
+      return ascending ? result : -result;
+    });
+    return files;
+  }
+}
+
 class FileController extends GetxController {
+  final remoteOrder = FileOrder();
+  final localOrder = FileOrder();
   RxString path = "/".obs;
   RxList<FileClass> files = <FileClass>[].obs;
   RxBool selectMode = false.obs;
@@ -69,30 +121,10 @@ class FileController extends GetxController {
     };
     try {
       final List<dynamic> list = jsonDecode(msg);
-      files.value = list
-          .map(
-            (item) =>
-                FileClass.fromJson(item)
-                  ..selcted = selected.contains(item["name"]),
-          )
-          .toList();
-      files.sort((a, b) {
-        if (a.isDir && !b.isDir) {
-          return -1;
-        }
-        if (!a.isDir && b.isDir) {
-          return 1;
-        }
-        final String nameA = PinyinHelper.getPinyinE(
-          a.name,
-          separator: '',
-        ).toLowerCase();
-        final String nameB = PinyinHelper.getPinyinE(
-          b.name,
-          separator: '',
-        ).toLowerCase();
-        return nameA.compareTo(nameB);
-      });
+      files.value = remoteOrder.sorted([
+        for (final item in list)
+          FileClass.fromJson(item)..selcted = selected.contains(item['name']),
+      ]);
     } catch (_) {
       if (context == null) return;
       path.value = "/";
@@ -114,37 +146,18 @@ class FileController extends GetxController {
     if (!await directory.exists()) return;
     List<FileClass> list = [];
     await for (final entity in directory.list()) {
-      if (entity is File) {
-        list.add(
-          FileClass(
-            name: p.basename(entity.path),
-            isDir: false,
-            size: entity.lengthSync(),
-          ),
-        );
-      } else if (entity is Directory) {
-        list.add(
-          FileClass(name: p.basename(entity.path), isDir: true, size: null),
-        );
-      }
+      if (entity is! File && entity is! Directory) continue;
+      final stat = await entity.stat();
+      if (stat.type == FileSystemEntityType.notFound) continue;
+      list.add(
+        FileClass(
+          name: p.basename(entity.path),
+          isDir: entity is Directory,
+          size: entity is File ? stat.size : null,
+          modified: stat.modified,
+        ),
+      );
     }
-    list.sort((a, b) {
-      if (a.isDir && !b.isDir) {
-        return -1;
-      }
-      if (!a.isDir && b.isDir) {
-        return 1;
-      }
-      final String nameA = PinyinHelper.getPinyinE(
-        a.name,
-        separator: '',
-      ).toLowerCase();
-      final String nameB = PinyinHelper.getPinyinE(
-        b.name,
-        separator: '',
-      ).toLowerCase();
-      return nameA.compareTo(nameB);
-    });
     if (_localPath != path) return;
     if (sameFolder) {
       final selected = {
@@ -155,7 +168,7 @@ class FileController extends GetxController {
         file.selcted = selected.contains(file.name);
       }
     }
-    localFiles.value = list;
+    localFiles.value = localOrder.sorted(list);
   }
 
   Future<void> deleteFile(BuildContext context, String path) {

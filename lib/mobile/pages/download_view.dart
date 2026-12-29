@@ -1,3 +1,4 @@
+import 'package:server_express/components/file_sort_header.dart';
 import 'package:server_express/components/icon_tile.dart';
 import 'package:server_express/components/path_bar.dart';
 import 'dart:io';
@@ -402,6 +403,7 @@ class _DownloadViewState extends State<DownloadView> {
                 }
               },
             ),
+            const FileSortHeader(compact:true,local:true),
             Expanded(
               child: Obx(
                 ()=> fileController.localFiles.isEmpty ? EmptyState(icon: Icons.download_rounded, color: const Color(0xFF515BB0), label: "noDownload".tr) : ListView.separated(
