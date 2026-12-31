@@ -17,9 +17,6 @@ jobs:
           - os: macos-15
             platform: macos
             asset: macOS_ARM64.zip
-          - os: ubuntu-24.04
-            platform: android
-            asset: Android_ARM64.apk
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -34,19 +31,6 @@ jobs:
         with:
           flutter-version: '3.41.6'
           channel: stable
-      - uses: actions/setup-java@v4
-        if: matrix.platform == 'android'
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Prepare Android NDK
-        if: matrix.platform == 'android'
-        run: |
-          ndk=28.2.13676358
-          if [[ ! -d "$ANDROID_HOME/ndk/$ndk" ]]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk"
-          fi
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
 
       - name: Build native library
         shell: bash
@@ -71,13 +55,6 @@ jobs:
           lipo "$app/Contents/MacOS/Server Express" -verify_arch arm64
           lipo "$app/Contents/Frameworks/core.dylib" -verify_arch arm64
           ditto -c -k --keepParent "$app" macOS_ARM64.zip
-
-      - name: Package Android
-        if: matrix.platform == 'android'
-        run: |
-          flutter build apk --release --split-per-abi --target-platform android-arm64
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Android_ARM64.apk
-          unzip -Z1 Android_ARM64.apk | grep -Fx 'lib/arm64-v8a/core.so'
 
       - uses: actions/upload-artifact@v4
         with:
@@ -107,4 +84,4 @@ jobs:
           tag="v$version"
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
             --notes-file documents/changelog.md \
-            dist/Windows_x64.zip dist/macOS_ARM64.zip dist/Android_ARM64.apk
+            dist/Windows_x64.zip dist/macOS_ARM64.zip
